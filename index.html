@@ -72,7 +72,7 @@ async function signIn(msg){
 async function start(){
   if(!S.api||!S.cid)return setup('');
   if(!S.token)return signIn('');
-  try{await load();render()}catch(e){if(S.token)setup('সংযোগ হয়নি: '+e.message)}
+  try{await load();render()}catch(e){if(S.token)fail('সংযোগ হয়নি: '+e.message)}
 }
 function render(){
   document.body.className='';
@@ -141,7 +141,7 @@ function drawUsers(us){
   <label>Google ইমেইল</label><input id="ue" type="email" inputmode="email" autocapitalize="off" placeholder="name@gmail.com">
   <label>ভূমিকা</label><select id="ur"><option value="collector">কালেক্টর (জমা/খরচ এন্ট্রি দিতে পারবে)</option><option value="admin">অ্যাডমিন (সবকিছু)</option></select>
   <button class="go" id="uadd">যোগ করুন</button><div id="res"></div>
-  <div class="card warn sm" style="margin-top:16px">যোগ করার পর ওই ইমেইল দিয়ে সাইন-ইন করা যাবে। অ্যাপটি এখনো Google-এ "Testing" অবস্থায় থাকলে একই ইমেইল Google Cloud-এর Test users-এও যোগ করতে হবে।</div>`;
+  <div class="card warn sm" style="margin-top:16px">যোগ করার পর ওই Google ইমেইল দিয়ে সাইন-ইন করলেই অ্যাপ চলবে। বাদ দিলে সাথে সাথে প্রবেশ বন্ধ হয়ে যাবে।</div>`;
   document.querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.e+' কে বাদ দেবেন?'))return;
     try{const j=await call({action:'removeUser',email:b.dataset.e});if(!j.ok)throw new Error(j.error);drawUsers(j.data.users)}catch(e){alert(e.message)}});
   $('#uadd').onclick=async()=>{const name=$('#un').value.trim(),email=$('#ue').value.trim();if(!name||!email)return alert('নাম ও ইমেইল দিন');
@@ -149,7 +149,18 @@ function drawUsers(us){
     try{const j=await call({action:'addUser',name,email,role:$('#ur').value});if(!j.ok)throw new Error(j.error);drawUsers(j.data.users);$('#res').innerHTML=`<div class="card ok">✔ ${esc(name)} যোগ হয়েছে</div>`}
     catch(e){$('#res').innerHTML=`<div class="card err">${esc(e.message)}</div>`;$('#uadd').disabled=false}};
 }
-$('#gear').onclick=()=>setup('');
+function signOut(){S.token='';L.set('tok','');S.me=null;$('#who').textContent='';try{google.accounts.id.disableAutoSelect()}catch(e){}start()}
+function fail(msg){
+  document.body.className='';
+  $('#app').innerHTML=`<div class="card err">${esc(msg)}</div><button class="btn2" id="retry">আবার চেষ্টা করুন</button><button class="btn2" id="out">সাইন-আউট</button>`;
+  $('#retry').onclick=start;$('#out').onclick=signOut;
+}
+function account(){
+  if(!S.me)return;
+  $('#app').innerHTML=`<div class="card"><div class="ur"><div><b>${esc(S.me.name)}</b><span class="e">${esc(S.me.email)}</span></div><span class="bd ${S.me.role=='admin'?'a':''}">${S.me.role=='admin'?'অ্যাডমিন':'কালেক্টর'}</span></div></div><button class="btn2" id="back">← ফিরে যান</button><button class="btn2" id="out">সাইন-আউট</button>`;
+  $('#back').onclick=render;$('#out').onclick=signOut;
+}
+$('#gear').onclick=account;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 start();
 </script></body></html>
