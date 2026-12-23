@@ -23,6 +23,8 @@ nav button.on{color:var(--p);background:var(--pl)}
 .card{background:#fff;border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:var(--sh)}
 .card.ok{background:var(--okb)}.card.warn{background:var(--wb)}.card.err{background:var(--erb);color:#8e2a20}
 h2.t{font-size:20px;margin:4px 2px 12px;color:var(--pd)}
+.pk{position:relative;scroll-margin-top:72px}.dl{display:none;position:absolute;left:0;right:0;top:56px;max-height:280px;overflow:auto;background:#fff;border:1.5px solid var(--pm);border-radius:13px;box-shadow:0 14px 34px rgba(15,95,92,.28);z-index:15}.dl.on{display:block}
+.di{padding:11px 14px;border-bottom:1px solid #eef4f2}.di:last-child{border:0}.di b{display:block;font-size:16px}.di span{font-size:12.5px;color:var(--mut)}.di.on{background:var(--pl)}.di.no{color:var(--mut);text-align:center}
 .f{margin-bottom:14px}.f:last-child{margin-bottom:0}
 label{display:block;margin:0 0 6px;font-weight:700;color:var(--p);font-size:14px}
 input,select,textarea{width:100%;height:50px;padding:0 14px;border:1.5px solid var(--pm);border-radius:13px;font-size:17px;background:#fff;color:var(--ink);font-family:inherit;outline:0;transition:border-color .15s,box-shadow .15s}
@@ -156,17 +158,25 @@ function render(){
   if(t=='pay')payUI();else if(t=='exp')expUI();else if(t=='usr'&&adm)usrUI();else histUI();
 }
 function payUI(){
-  const opts=S.donors.map(d=>`<option value="${d.id}">${d.id}. ${esc(d.name)} — পিতাঃ ${esc(d.father)}</option>`).join('');
   $('#body').innerHTML=`<h2 class="t">অনুদান জমা</h2>
-  <div class="card"><div class="f"><label>দাতা খুঁজুন</label><input id="q" placeholder="নাম লিখে খুঁজুন" autocomplete="off"></div>
-  <div class="f"><label>দাতা</label><select id="did" size="1">${opts}</select></div></div>
+  <div class="card"><div class="f"><label>দাতা</label><div class="pk"><input id="q" placeholder="নাম লিখে খুঁজুন বা তালিকা থেকে বাছুন" autocomplete="off"><div class="dl" id="dl"></div></div><input type="hidden" id="did"></div></div>
   <div class="card"><div class="f"><label>অনুদানের পরিমাণ</label><div class="amt"><b>৳</b><input id="amt" type="number" inputmode="numeric" placeholder="0"></div></div>
   <div class="f"><label>জমার মাধ্যম</label><div class="seg"><button data-m="bKash" class="${S.method=='bKash'?'on':''}">bKash</button><button data-m="Cash" class="${S.method=='Cash'?'on':''}">Cash</button></div></div>
   <div class="f"><label>তারিখ</label><input id="date" type="date" value="${today()}"></div>
   <div class="f"><label>গ্রহণ করেছেন</label><input id="rcv" value="${esc(L.get('rcv')||S.me.name)}"></div></div>
   <button class="go" id="save">সংরক্ষণ করুন</button><div id="res" style="margin-top:12px"></div>`;
   document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.method=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x==b))});
-  $('#q').oninput=e=>{const q=e.target.value.trim();[...$('#did').options].forEach(o=>o.hidden=!!q&&!o.text.includes(q));const v=[...$('#did').options].find(o=>!o.hidden);if(v)$('#did').value=v.value};
+  const lab=d=>`${d.id}. ${d.name} — পিতাঃ ${d.father}`;let cur=S.donors[0];
+  const setPick=d=>{if(!d)return;cur=d;$('#did').value=d.id;$('#q').value=lab(d)};
+  const pick=id=>{setPick(S.donors.find(x=>x.id==id));$('#dl').classList.remove('on');$('#q').blur()};
+  const drawList=q=>{const k=q.trim(),ms=S.donors.filter(d=>!k||lab(d).includes(k));
+    $('#dl').innerHTML=ms.length?ms.map(d=>`<div class="di ${cur&&d.id==cur.id?'on':''}" data-i="${d.id}"><b>${esc(d.name)}</b><span>${d.id} · পিতাঃ ${esc(d.father)}</span></div>`).join(''):'<div class="di no">কাউকে পাওয়া যায়নি</div>';
+    $('#dl').classList.add('on');$('#dl').querySelectorAll('.di[data-i]').forEach(e=>e.onmousedown=ev=>{ev.preventDefault();pick(e.dataset.i)})};
+  setPick(cur);
+  $('#q').onfocus=e=>{e.target.select();drawList('');setTimeout(()=>$('.pk').scrollIntoView({block:'start',behavior:'smooth'}),250)};
+  $('#q').oninput=e=>drawList(e.target.value);
+  $('#q').onblur=()=>{$('#dl').classList.remove('on');setPick(cur)};
+  $('#q').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();const f=$('#dl .di[data-i]');if(f)pick(f.dataset.i)}};
   $('#save').onclick=()=>savePay(false);
 }
 function done(o){
