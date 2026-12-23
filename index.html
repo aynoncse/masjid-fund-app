@@ -261,17 +261,20 @@ function share(msg){if(navigator.share)navigator.share({text:msg}).catch(()=>{})
 async function undo(){
   if(!await ask({title:'শেষ এন্ট্রি বাতিল করবেন?',text:'এই এন্ট্রি Sheet থেকে বাতিল হয়ে যাবে।',ok:'হ্যাঁ, বাতিল করুন',danger:true}))return;
   try{const j=await call({action:'undo'});if(!j.ok)throw new Error(j.error);toast('বাতিল হয়েছেঃ '+j.data.undone.name+' '+j.data.undone.amount);try{await load()}catch(e){}render()}catch(e){toast(e.message)}}
+const ESAL=5000;
 const EC=['ইমাম, মুয়াজ্জিনের বেতন','ক্যাশ-আউট খরচ','অন্যান্য'];
 function expUI(){
-  let ec=-1;
-  $('#body').innerHTML=`<h2 class="t">খরচ</h2><div class="card"><div class="f"><label>খরচের পরিমাণ</label><div class="amt"><b>৳</b><input id="eamt" type="number" inputmode="numeric" placeholder="০"></div></div>
-  <div class="f"><label id="ecl">খরচের ধরন</label><div class="eo" role="radiogroup" aria-labelledby="ecl">${EC.map((c,i)=>`<button type="button" role="radio" aria-checked="false" data-c="${i}">${c}</button>`).join('')}</div></div>
+  let ec=-1,auto=false;
+  $('#body').innerHTML=`<h2 class="t">খরচ</h2><div class="card"><div class="f"><label id="ecl">খরচের ধরন</label><div class="eo" role="radiogroup" aria-labelledby="ecl">${EC.map((c,i)=>`<button type="button" role="radio" aria-checked="false" data-c="${i}">${c}</button>`).join('')}</div></div>
   <div class="f" id="eof" style="display:none"><label for="ep">বিবরণ লিখুন</label><input id="ep" placeholder="কীসের খরচ লিখুন" autocomplete="off"></div>
+  <div class="f"><label>খরচের পরিমাণ</label><div class="amt"><b>৳</b><input id="eamt" type="number" inputmode="numeric" placeholder="০"></div></div>
   <div class="f"><label>তারিখ</label><input id="edate" type="date" value="${today()}"><div class="dcap" id="decap"></div></div></div>
   <button class="go" id="esave">খরচ সংরক্ষণ</button><div id="res" style="margin-top:12px"></div>`;
   {const dc=()=>{$('#decap').textContent=dlong($('#edate').value)};$('#edate').oninput=$('#edate').onchange=dc;dc()}
   document.querySelectorAll('.eo button').forEach(b=>b.onclick=()=>{ec=Number(b.dataset.c);document.querySelectorAll('.eo button').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
-    $('#eof').style.display=ec==2?'':'none';if(ec==2)$('#ep').focus()});
+    $('#eof').style.display=ec==2?'':'none';if(ec==2)$('#ep').focus();
+    const ea=$('#eamt');if(ec==0){if(!ea.value||auto){ea.value=ESAL;auto=true}}else if(auto){ea.value='';auto=false}});
+  $('#eamt').addEventListener('input',()=>{auto=false});
   $('#esave').onclick=async()=>{const a=Number($('#eamt').value),dt=$('#edate').value,p=ec==2?$('#ep').value.trim():(EC[ec]||'');
     if(ec<0){toast('খরচের ধরন বাছুন');return}
     if(!(a>0)){toast('খরচের পরিমাণ দিন');return}
