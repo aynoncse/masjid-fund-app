@@ -16,30 +16,48 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid #b9cbc8;border-
 .hist div{padding:7px 0;border-bottom:1px solid #e3ecea;font-size:15px}.undone{text-decoration:line-through;color:#999}
 #lock{padding:24px}
 </style></head><body>
-<header><span>🕌 কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ ইয়ুথ ফান্ড</span><button id="gear" title="সেটিং">⚙︎</button></header>
+<header><span>🕌 কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ ইয়ুথ ফান্ড</span><span id="who" style="font-size:12px;font-weight:400;opacity:.9"></span><button id="gear" title="সেটিং">⚙︎</button></header>
 <main id="app"></main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
+const CFG={api:'https://script.google.com/macros/s/AKfycbx1i9CRD-oGxKailNSxOAbgLxW2bphj78yVoe1keoGfr4Cqw-_rpNEAjMK7198gkR5I/exec',clientId:'895291394261-f94542sgkp4v2c5lakug6t13u9cnp6c5.apps.googleusercontent.com'};   // একবার এখানে বসালে সবার ফোনে নিজে থেকে কাজ করবে
 const $=s=>document.querySelector(s);
 const L={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);const fm=n=>bn(Number(n).toLocaleString('en-US'));
-let S={api:L.get('api')||'',pin:L.get('pin')||'',donors:[],recent:[],tab:'pay',method:'bKash',last:null};
+let S={api:CFG.api||L.get('api')||'',cid:CFG.clientId||L.get('cid')||'',token:L.get('tok')||'',me:null,donors:[],recent:[],tab:'pay',method:'bKash',last:null};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const dmy=s=>s.split('-').reverse().join('/');
 async function call(body){
-  const r=await fetch(S.api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...body,pin:S.pin})});
-  return r.json();
+  const r=await fetch(S.api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...body,token:S.token})});
+  const j=await r.json();
+  if(j.ok===false&&/মেয়াদ|সাইন-ইন|যাচাই/.test(j.error||'')){S.token='';L.set('tok','');signIn(j.error);throw new Error(j.error)}
+  return j;
 }
 async function load(){
-  const r=await fetch(S.api+'?pin='+encodeURIComponent(S.pin));const j=await r.json();
-  if(!j.ok)throw new Error(j.error);S.donors=j.data.donors;S.recent=j.data.recent;
+  const j=await call({action:'bootstrap'});
+  if(!j.ok)throw new Error(j.error);S.donors=j.data.donors;S.recent=j.data.recent;S.me=j.data.me;
+  $('#who').textContent='👤 '+S.me.name;
 }
-function lock(msg){
+function setup(msg){
   $('#app').innerHTML=`<div id="lock"><h3>সেটআপ</h3>${msg?`<div class="card err">${msg}</div>`:''}
   <label>Apps Script Web App লিংক</label><input id="api" value="${S.api}" placeholder="https://script.google.com/macros/s/.../exec">
-  <label>PIN</label><input id="pin" type="password" inputmode="numeric" value="${S.pin}">
-  <button class="go" id="enter">চালু করুন</button></div>`;
-  $('#enter').onclick=async()=>{S.api=$('#api').value.trim();S.pin=$('#pin').value.trim();
-    try{await load();L.set('api',S.api);L.set('pin',S.pin);render()}catch(e){lock('সংযোগ হয়নি: '+e.message)}};
+  <label>Google Client ID</label><input id="cid" value="${S.cid}" placeholder="xxxx.apps.googleusercontent.com">
+  <button class="go" id="enter">সংরক্ষণ</button>${S.token?'<button class="btn2" id="out">সাইন-আউট</button>':''}</div>`;
+  $('#enter').onclick=()=>{S.api=$('#api').value.trim();S.cid=$('#cid').value.trim();L.set('api',S.api);L.set('cid',S.cid);start()};
+  if($('#out'))$('#out').onclick=()=>{S.token='';L.set('tok','');S.me=null;$('#who').textContent='';try{google.accounts.id.disableAutoSelect()}catch(e){}start()};
+}
+function gsiReady(){return new Promise(res=>{const t=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.id){clearInterval(t);res()}},100)})}
+let gsiInit=false;
+async function signIn(msg){
+  $('#app').innerHTML=`<div id="lock"><h3>সাইন-ইন</h3>${msg?`<div class="card err">${msg}</div>`:''}<div class="card">আপনার Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন। কে এন্ট্রি দিল তা History-তে লেখা থাকবে।</div><div id="gbtn"></div></div>`;
+  await gsiReady();
+  if(!gsiInit){google.accounts.id.initialize({client_id:S.cid,auto_select:true,callback:async r=>{S.token=r.credential;L.set('tok',S.token);start()}});gsiInit=true}
+  google.accounts.id.renderButton($('#gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',width:260});
+}
+async function start(){
+  if(!S.api||!S.cid)return setup('');
+  if(!S.token)return signIn('');
+  try{await load();render()}catch(e){if(S.token)setup('সংযোগ হয়নি: '+e.message)}
 }
 function render(){
   const t=S.tab;
@@ -53,7 +71,7 @@ function payUI(){
   <label>অনুদানের পরিমাণ (টাকা)</label><input id="amt" type="number" inputmode="numeric">
   <label>তারিখ</label><input id="date" type="date" value="${today()}">
   <label>জমার মাধ্যম</label><div class="row seg"><button data-m="bKash" class="${S.method=='bKash'?'on':''}">bKash</button><button data-m="Cash" class="${S.method=='Cash'?'on':''}">Cash</button></div>
-  <label>গ্রহণ করেছেন</label><input id="rcv" value="${L.get('rcv')||'Bijoy'}">
+  <label>গ্রহণ করেছেন</label><input id="rcv" value="${L.get('rcv')||S.me.name}">
   <button class="go" id="save">সংরক্ষণ করুন</button><div id="res"></div>`;
   document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.method=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x==b))});
   $('#q').oninput=e=>{const q=e.target.value.trim();[...$('#did').options].forEach(o=>o.hidden=q&&!o.text.includes(q));const v=[...$('#did').options].find(o=>!o.hidden);if(v)$('#did').value=v.value};
@@ -65,7 +83,7 @@ async function savePay(force){
   if(!force&&!confirm(`${d.name} (পিতাঃ ${d.father})\n${bn(amt)} টাকা, ${bn(dmy(date))}, ${S.method}\nঠিক আছে?`))return;
   L.set('rcv',$('#rcv').value);$('#save').disabled=true;
   try{
-    const j=await call({action:'payment',id:d.id,amount:amt,date,method:S.method,receiver:$('#rcv').value,force,by:$('#rcv').value});
+    const j=await call({action:'payment',id:d.id,amount:amt,date,method:S.method,receiver:$('#rcv').value,force});
     if(j.needsConfirm){if(confirm(j.message))return savePay(true);$('#save').disabled=false;return}
     if(!j.ok)throw new Error(j.error);
     const r=j.data;S.last={d,amt,date,r,method:S.method,rcv:$('#rcv').value};
@@ -86,15 +104,15 @@ function expUI(){
   <label>তারিখ</label><input id="edate" type="date" value="${today()}"><button class="go" id="esave">খরচ সংরক্ষণ</button><div id="res"></div>`;
   $('#esave').onclick=async()=>{const a=Number($('#eamt').value),p=$('#ep').value.trim();
     if(!(a>0)||!p)return alert('পরিমাণ ও বিবরণ দিন');if(!confirm(`খরচঃ ${bn(a)} টাকা — ${p}\nঠিক আছে?`))return;
-    try{const j=await call({action:'expense',amount:a,purpose:p,date:$('#edate').value,by:L.get('rcv')||''});if(!j.ok)throw new Error(j.error);
+    try{const j=await call({action:'expense',amount:a,purpose:p,date:$('#edate').value});if(!j.ok)throw new Error(j.error);
       const msg=`খরচঃ ${bn(a)} টাকা\nবিবরণঃ ${p}\nতারিখঃ ${bn(dmy($('#edate').value))}`;
       $('#res').innerHTML=`<div class="card ok"><b>✔ সংরক্ষিত</b><div class="msg">${msg}</div><button class="btn2" id="sh">Messenger-এ পাঠান</button><button class="btn2" id="un">↩ Undo</button></div>`;
       $('#sh').onclick=()=>share(msg);$('#un').onclick=undo;$('#eamt').value='';$('#ep').value='';await load()}catch(e){$('#res').innerHTML=`<div class="card err">${e.message}</div>`}};
 }
 function histUI(){
-  $('#body').innerHTML=`<div class="card hist">${S.recent.map(r=>`<div class="${r.status=='undone'?'undone':''}">${r.type=='payment'?'জমা':'খরচ'} · ${r.name} · ${fm(r.amount)} টাকা<br><span class="sm">${new Date(r.time).toLocaleString('bn-BD')} · ${r.tab}</span></div>`).join('')||'এখনো কোনো এন্ট্রি নেই'}</div>`;
+  $('#body').innerHTML=`<div class="card hist">${S.recent.map(r=>`<div class="${r.status=='undone'?'undone':''}">${r.type=='payment'?'জমা':'খরচ'} · ${r.name} · ${fm(r.amount)} টাকা<br><span class="sm">${new Date(r.time).toLocaleString('bn-BD')} · ${r.tab} · 👤 ${r.by||'—'}</span></div>`).join('')||'এখনো কোনো এন্ট্রি নেই'}</div>`;
 }
-$('#gear').onclick=()=>lock('');
+$('#gear').onclick=()=>setup('');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-(async()=>{if(!S.api||!S.pin)return lock('');try{await load();render()}catch(e){lock('সংযোগ হয়নি: '+e.message)}})();
+start();
 </script></body></html>
