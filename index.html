@@ -255,9 +255,9 @@ function repDraw(){
   const tc=ms.reduce((a,m)=>a+m.collected,0),te=ms.reduce((a,m)=>a+m.expense,0),td=ds.reduce((a,d)=>a+d.due,0);
   let h='';
   if(v=='sum'){
-    h=`<div class="stats"><div class="stat"><span>মোট জমা</span><b>৳${fm(tc)}</b></div><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>জমা − খরচ</span><b>৳${fm(tc-te)}</b></div><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div></div>
+    h=`<div class="stats"><div class="stat"><span>মোট জমা</span><b>৳${fm(tc)}</b></div><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>ফান্ড ব্যালেন্স</span><b>৳${fm(tc-te)}</b></div><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div></div>
     <div class="card" style="padding:4px 16px 8px"><div class="mr hd2"><span>মাস</span><span>জমা</span><span>খরচ</span></div>${ms.slice().reverse().map(m=>`<div class="mr"><span>${esc(mlab(m.m,m.y))}</span><span class="g">৳${fm(m.collected)}</span><span class="o">${m.expense?'৳'+fm(m.expense):'—'}</span></div>`).join('')}</div>
-    <div class="sm" style="margin:10px 4px">জমার হিসাবে ভাঙতি (১০–৪০ টাকা) ধরা আছে। শুরুর জের (opening balance) এখানে ধরা হয়নি।</div>`;
+    <div class="sm" style="margin:10px 4px">জমার হিসাবে ভাঙতি (১০–৪০ টাকা) ধরা আছে।</div>`;
   }else if(v=='don'){
     h=`<div class="sm" style="margin:0 4px 8px"><i class="dt p"></i> জমা &nbsp; <i class="dt u"></i> অনাদায়ী &nbsp;(আগস্ট ২০২৫ থেকে বর্তমান মাস পর্যন্ত)</div><div class="card" style="padding:4px 16px 8px">${ds.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>পিতাঃ ${esc(d.father)} · ${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span><div class="dots">${d.st.split('').map(c=>`<i class="dt ${c=='P'?'p':'u'}"></i>`).join('')}</div></div><div class="ha"><em>৳${fm(d.paid)}</em>${d.due>0?`<i>অনাদায়ী ৳${fm(d.due)}</i>`:''}</div></div>`).join('')}</div>`;
   }else if(v=='due'){
