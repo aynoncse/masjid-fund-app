@@ -84,6 +84,10 @@ body.login header{display:none}body.login main{max-width:none;padding:0}
 .lc hr{border:0;border-top:1px solid #e3ecea;margin:24px 0 14px}.lc small{color:#7b8f8c;font-size:12.5px;line-height:1.5;display:block}
 #lock{padding:10px}
 input[readonly]{background:#eef3f2;color:#55706d;cursor:default}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.stat{background:#fff;border-radius:16px;padding:13px 14px;box-shadow:var(--sh)}.stat span{display:block;font-size:13px;color:var(--mut);font-weight:700}.stat b{font-size:21px;color:var(--pd)}.stat.er b{color:var(--er)}
+.mr{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid #e8f0ee;font-size:15px}.mr:last-child{border:0}.mr .g{color:var(--ok);font-weight:800;text-align:right}.mr .o{color:#b36b00;font-weight:800;text-align:right}.mr.hd2{font-size:12.5px;color:var(--mut);font-weight:800}.mr.hd2 span:nth-child(n+2){text-align:right}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.dt{display:inline-block;width:10px;height:10px;border-radius:3px;background:#d6e3e0;vertical-align:middle}.dt.p{background:var(--ok)}.dt.u{background:#e7a398}
+.hi .ha.due em{color:var(--er)}.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.rb{width:auto;height:36px;padding:0 14px;font-size:14px}.chips.sc{overflow-x:auto}.chips.sc button{white-space:nowrap}
 </style></head><body>
 <header><img src="logo.svg" alt=""><div class="bt"><small>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ-</small><b>ইয়ুথ ফান্ড</b></div><div id="who"></div><button id="gear" title="অ্যাকাউন্ট" aria-label="অ্যাকাউন্ট"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button></header>
 <main id="app"></main>
@@ -97,7 +101,7 @@ const L={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);const fm=n=>bn(Number(n).toLocaleString('en-US'));
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
-const IC={pay:ic('<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>'),exp:ic('<path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/>'),hist:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),usr:ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/>')};
+const IC={rep:ic('<path d="M5 20V11m5 9V5m5 15v-7m5 7V8"/>'),pay:ic('<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>'),exp:ic('<path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/>'),hist:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),usr:ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/>')};
 const CHECK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let S={api:CFG.api||L.get('api')||'',cid:CFG.clientId||L.get('cid')||'',token:L.get('tok')||'',me:null,donors:[],recent:[],tab:'pay',method:'bKash',last:null,hf:'all'};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -113,7 +117,7 @@ function ask(o){return new Promise(res=>{
 })}
 function setNav(on){const n=$('#nav');if(!on){n.innerHTML='';return}
   const adm=S.me&&S.me.role=='admin',t=S.tab;
-  const tabs=[['pay','জমা'],['exp','খরচ'],['hist','ইতিহাস']];if(adm)tabs.push(['usr','ইউজার']);
+  const tabs=[['pay','জমা'],['exp','খরচ'],['rep','রিপোর্ট'],['hist','ইতিহাস']];if(adm)tabs.push(['usr','ইউজার']);
   n.innerHTML=tabs.map(x=>`<button data-t="${x[0]}" class="${t==x[0]?'on':''}">${IC[x[0]]}${x[1]}</button>`).join('');
   n.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});}
 async function call(body){
@@ -156,7 +160,7 @@ function render(){
   const t=S.tab,adm=S.me&&S.me.role=='admin';
   setNav(true);
   $('#app').innerHTML='<div id="body"></div>';
-  if(t=='pay')payUI();else if(t=='exp')expUI();else if(t=='usr'&&adm)usrUI();else histUI();
+  if(t=='pay')payUI();else if(t=='exp')expUI();else if(t=='rep')repUI();else if(t=='usr'&&adm)usrUI();else histUI();
 }
 function payUI(){
   $('#body').innerHTML=`<h2 class="t">অনুদান জমা</h2>
@@ -174,7 +178,7 @@ function payUI(){
     $('#dl').innerHTML=ms.length?ms.map(d=>`<div class="di ${cur&&d.id==cur.id?'on':''}" data-i="${d.id}"><b>${esc(d.name)}</b><span>${d.id} · পিতাঃ ${esc(d.father)}</span></div>`).join(''):'<div class="di no">কাউকে পাওয়া যায়নি</div>';
     $('#dl').classList.add('on');$('#dl').querySelectorAll('.di[data-i]').forEach(e=>e.onmousedown=ev=>{ev.preventDefault();pick(e.dataset.i)})};
   setPick(cur);
-  $('#q').onfocus=e=>{e.target.select();drawList('');setTimeout(()=>$('.pk').scrollIntoView({block:'start',behavior:'smooth'}),250)};
+  $('#q').onfocus=e=>{e.target.select();drawList('');setTimeout(()=>{const k=$('.pk');if(k)k.scrollIntoView({block:'start',behavior:'smooth'})},250)};
   $('#q').oninput=e=>drawList(e.target.value);
   $('#q').onblur=()=>{$('#dl').classList.remove('on');setPick(cur)};
   $('#q').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();const f=$('#dl .di[data-i]');if(f)pick(f.dataset.i)}};
@@ -237,6 +241,35 @@ function expUI(){
       try{await load()}catch(e){}
       done({title:'খরচ সংরক্ষিত',meta:'Sheet-এ যোগ হয়েছে',big:0,rows:[['পরিমাণ','৳ '+fm(a)],['বিবরণ',p],['তারিখ',bn(dmy(dt))]],msg});
     }catch(e){if($('#res'))$('#res').innerHTML=`<div class="card err">${esc(e.message)}</div>`;if($('#esave'))$('#esave').disabled=false}};
+}
+const BNM=['জানুয়ারী','ফেব্রুয়ারী','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const mlab=(m,y)=>BNM[m]+' '+bn(y);
+async function repUI(force){
+  if(force||!S.rep){$('#body').innerHTML='<h2 class="t">রিপোর্ট</h2><div class="card sm">লোড হচ্ছে…</div>';
+    try{const j=await call({action:'report'});if(!j.ok)throw new Error(j.error);S.rep=j.data}
+    catch(e){$('#body').innerHTML=`<h2 class="t">রিপোর্ট</h2><div class="card err">${esc(e.message)}</div><button class="btn2" id="rf">আবার চেষ্টা করুন</button>`;$('#rf').onclick=()=>repUI(true);return}}
+  repDraw();
+}
+function repDraw(){
+  const R=S.rep,v=S.rv||'sum',ms=R.months,ds=R.donors;
+  const tc=ms.reduce((a,m)=>a+m.collected,0),te=ms.reduce((a,m)=>a+m.expense,0),td=ds.reduce((a,d)=>a+d.due,0);
+  let h='';
+  if(v=='sum'){
+    h=`<div class="stats"><div class="stat"><span>মোট জমা</span><b>৳${fm(tc)}</b></div><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>জমা − খরচ</span><b>৳${fm(tc-te)}</b></div><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div></div>
+    <div class="card" style="padding:4px 16px 8px"><div class="mr hd2"><span>মাস</span><span>জমা</span><span>খরচ</span></div>${ms.slice().reverse().map(m=>`<div class="mr"><span>${esc(mlab(m.m,m.y))}</span><span class="g">৳${fm(m.collected)}</span><span class="o">${m.expense?'৳'+fm(m.expense):'—'}</span></div>`).join('')}</div>
+    <div class="sm" style="margin:10px 4px">জমার হিসাবে ভাঙতি (১০–৪০ টাকা) ধরা আছে। শুরুর জের (opening balance) এখানে ধরা হয়নি।</div>`;
+  }else if(v=='don'){
+    h=`<div class="sm" style="margin:0 4px 8px"><i class="dt p"></i> জমা &nbsp; <i class="dt u"></i> অনাদায়ী &nbsp;(আগস্ট ২০২৫ থেকে বর্তমান মাস পর্যন্ত)</div><div class="card" style="padding:4px 16px 8px">${ds.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>পিতাঃ ${esc(d.father)} · ${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span><div class="dots">${d.st.split('').map(c=>`<i class="dt ${c=='P'?'p':'u'}"></i>`).join('')}</div></div><div class="ha"><em>৳${fm(d.paid)}</em>${d.due>0?`<i>অনাদায়ী ৳${fm(d.due)}</i>`:''}</div></div>`).join('')}</div>`;
+  }else if(v=='due'){
+    const L2=ds.filter(d=>d.due>0).sort((a,b)=>b.due-a.due);
+    h=`<div class="stats"><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div><div class="stat"><span>অনাদায়ী দাতা</span><b>${bn(L2.length)} জন</b></div></div>`+(L2.length?`<div class="card" style="padding:4px 16px 8px">${L2.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>${d.monthly>0?bn(d.unpaid)+' মাস × ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)+' (অর্থবছর হিসাবে)'}</span></div><div class="ha due"><em>৳${fm(d.due)}</em></div></div>`).join('')}</div>`:'<div class="card empty">কারও অনাদায়ী নেই 🎉</div>');
+  }else{
+    let last='';const by={};R.expenses.forEach(e=>{(by[e.tab]=by[e.tab]||{m:e.m,y:e.y,t:0,l:[]});by[e.tab].t+=e.amount;by[e.tab].l.push(e)});
+    h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
+  }
+  $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['don','দাতা'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
+  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{S.rv=b.dataset.v;repDraw()});
+  $('#rf').onclick=()=>repUI(true);
 }
 function histUI(){
   const f=S.hf,all=S.recent||[],list=all.filter(r=>f=='all'||(f=='pay'?r.type=='payment':r.type!='payment'));
