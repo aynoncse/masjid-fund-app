@@ -88,6 +88,8 @@ input[readonly]{background:#eef3f2;color:#55706d;cursor:default}
 .mr{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid #e8f0ee;font-size:15px}.mr:last-child{border:0}.mr .g{color:var(--ok);font-weight:800;text-align:right}.mr .o{color:#b36b00;font-weight:800;text-align:right}.mr.hd2{font-size:12.5px;color:var(--mut);font-weight:800}.mr.hd2 span:nth-child(n+2){text-align:right}
 .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.dt{display:inline-block;width:10px;height:10px;border-radius:3px;background:#d6e3e0;vertical-align:middle}.dt.p{background:var(--ok)}.dt.u{background:#e7a398}
 .hi .ha.due em{color:var(--er)}.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.rb{width:auto;height:36px;padding:0 14px;font-size:14px}.chips.sc{overflow-x:auto}.chips.sc button{white-space:nowrap}
+.skl{display:block;background:linear-gradient(90deg,#e1ebe9 25%,#f2f7f6 40%,#e1ebe9 60%);background-size:400% 100%;animation:shm 1.4s ease infinite;border-radius:10px}@keyframes shm{0%{background-position:100% 50%}100%{background-position:0 50%}}@media(prefers-reduced-motion:reduce){.skl{animation:none}}
+.skr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e8f0ee}.skr:last-child{border:0}.skr .c{flex:1;display:grid;gap:8px}
 </style></head><body>
 <header><img src="logo.svg" alt=""><div class="bt"><small>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ-</small><b>ইয়ুথ ফান্ড</b></div><div id="who"></div><button id="gear" title="অ্যাকাউন্ট" aria-label="অ্যাকাউন্ট"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button></header>
 <main id="app"></main>
@@ -131,7 +133,14 @@ async function load(){
   if(!j.ok)throw new Error(j.error);S.donors=j.data.donors;S.recent=j.data.recent;S.me=j.data.me;
   $('#who').innerHTML=`<i>${esc((S.me.name||'?').trim().charAt(0).toUpperCase())}</i><span>${esc(S.me.name)}</span>`;
 }
-function loading(){document.body.className='';setNav(false);$('#app').innerHTML='<div class="sp"></div><div class="ldg">লোড হচ্ছে…</div>'}
+const skb=(w,h,x)=>`<i class="skl" style="width:${w};height:${h}px;${x||''}"></i>`;
+const skRow=()=>`<div class="skr">${skb('42px',42,'border-radius:50%;flex:none')}<div class="c">${skb('55%',15)}${skb('35%',11)}</div>${skb('56px',18)}</div>`;
+const SK={
+  form:()=>`<div aria-busy="true">${skb('150px',26,'margin:6px 0 14px')}<div class="card">${skb('70px',12,'margin-bottom:10px')}${skb('100%',50)}</div><div class="card">${skb('90px',12,'margin-bottom:10px')}${skb('100%',64,'margin-bottom:16px')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${skb('100%',50)}${skb('100%',50)}</div>${skb('60px',12,'margin:16px 0 10px')}${skb('100%',50,'margin-bottom:16px')}${skb('90px',12,'margin-bottom:10px')}${skb('100%',50)}</div>${skb('100%',54,'border-radius:16px')}</div>`,
+  list:n=>`<div aria-busy="true">${skb('120px',26,'margin:6px 0 14px')}<div style="display:flex;gap:8px;margin-bottom:12px">${skb('64px',38,'border-radius:99px')}${skb('64px',38,'border-radius:99px')}${skb('64px',38,'border-radius:99px')}</div><div class="card" style="padding:4px 16px 8px">${Array(n||6).fill(skRow()).join('')}</div></div>`,
+  stats:()=>`<div aria-busy="true">${skb('120px',26,'margin:6px 0 14px')}<div style="display:flex;gap:8px;margin-bottom:12px">${skb('96px',38,'border-radius:99px')}${skb('64px',38,'border-radius:99px')}${skb('76px',38,'border-radius:99px')}</div><div class="stats">${Array(4).fill(`<div class="stat">${skb('50%',12,'margin-bottom:10px')}${skb('70%',22)}</div>`).join('')}</div><div class="card" style="padding:4px 16px 8px">${Array(5).fill(skRow()).join('')}</div></div>`
+};
+function loading(){document.body.className='';setNav(false);const t=S.tab;$('#app').innerHTML=t=='pay'||t=='exp'?SK.form():t=='rep'?SK.stats():SK.list(6)}
 function setup(msg){
   document.body.className='';setNav(false);
   $('#app').innerHTML=`<div id="lock"><h2 class="t">সেটআপ</h2>${msg?`<div class="card err">${msg}</div>`:''}<div class="card">
@@ -245,7 +254,7 @@ function expUI(){
 const BNM=['জানুয়ারী','ফেব্রুয়ারী','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 const mlab=(m,y)=>BNM[m]+' '+bn(y);
 async function repUI(force){
-  if(force||!S.rep){$('#body').innerHTML='<h2 class="t">রিপোর্ট</h2><div class="card sm">লোড হচ্ছে…</div>';
+  if(force||!S.rep){$('#body').innerHTML=SK.stats();
     try{const j=await call({action:'report'});if(!j.ok)throw new Error(j.error);S.rep=j.data}
     catch(e){$('#body').innerHTML=`<h2 class="t">রিপোর্ট</h2><div class="card err">${esc(e.message)}</div><button class="btn2" id="rf">আবার চেষ্টা করুন</button>`;$('#rf').onclick=()=>repUI(true);return}}
   repDraw();
@@ -284,7 +293,7 @@ function histUI(){
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{S.hf=b.dataset.f;histUI()});
 }
 async function usrUI(){
-  $('#body').innerHTML='<h2 class="t">ইউজার</h2><div class="card sm">লোড হচ্ছে…</div>';
+  $('#body').innerHTML=SK.list(3);
   try{const j=await call({action:'listUsers'});if(!j.ok)throw new Error(j.error);drawUsers(j.data.users)}
   catch(e){$('#body').innerHTML=`<h2 class="t">ইউজার</h2><div class="card err">${esc(e.message)}</div>`}
 }
