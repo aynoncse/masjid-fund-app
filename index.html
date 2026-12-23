@@ -2,7 +2,7 @@
 <meta name="theme-color" content="#0f5f5c"><link rel="manifest" href="manifest.webmanifest"><title>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ ইয়ুথ ফান্ড</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:#f4f8f7;color:#1c2b2a}
-header{background:#0f5f5c;color:#fff;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{background:#0f5f5c;color:#fff;padding:12px max(16px,calc((100% - 560px)/2));font-weight:700;font-size:15px;line-height:1.35;gap:10px;display:flex;justify-content:space-between;align-items:center}
 header button{background:none;border:0;color:#fff;font-size:20px}
 main{padding:14px;max-width:560px;margin:auto}.tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;padding:11px;border:2px solid #0f5f5c;background:#fff;color:#0f5f5c;border-radius:10px;font-size:16px;font-weight:700}
@@ -15,6 +15,19 @@ input,select,textarea{width:100%;padding:12px;border:1.5px solid #b9cbc8;border-
 .msg{white-space:pre-wrap;font-size:16px;line-height:1.5}.sm{font-size:13px;color:#666}.btn2{padding:11px 14px;border:1.5px solid #0f5f5c;background:#fff;color:#0f5f5c;border-radius:10px;font-size:15px;font-weight:700;margin:6px 6px 0 0}
 .hist div{padding:7px 0;border-bottom:1px solid #e3ecea;font-size:15px}.undone{text-decoration:line-through;color:#999}
 #lock{padding:24px}
+@media(min-width:700px){body:not(.login) main{margin:22px auto;background:#fff;border-radius:18px;box-shadow:0 6px 28px rgba(15,95,92,.10);padding:22px}body:not(.login) .card{background:#f9fcfb}body:not(.login) .card.ok{background:#e8f5ec}body:not(.login) .card.err{background:#fdecea}body:not(.login) .card.warn{background:#fff3cd}}
+body.login{min-height:100vh;background:radial-gradient(900px 500px at 15% -10%,#cfe9e4 0,transparent 60%),radial-gradient(700px 500px at 100% 110%,#d9efe0 0,transparent 55%),#eef6f4}
+body.login header{display:none}body.login main{max-width:none;padding:0}
+.lg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lc{width:100%;max-width:400px;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(15,95,92,.16);padding:34px 28px 26px;text-align:center}
+.lm{width:74px;height:74px;border-radius:22px;margin:0 auto 18px;background:linear-gradient(145deg,#0f5f5c,#1d8a84);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 8px 20px rgba(15,95,92,.35)}
+.lc h1{font-size:20px;line-height:1.4;margin:0 0 6px;color:#0f3f3d}.lc p{margin:0 0 24px;color:#5d7370;font-size:14px}
+.lc .err{text-align:left;font-size:14px;margin:0 0 16px}#gbtn{display:flex;justify-content:center;min-height:44px}
+.lc hr{border:0;border-top:1px solid #e3ecea;margin:24px 0 14px}.lc small{color:#7b8f8c;font-size:12.5px;line-height:1.5;display:block}
+.ur{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3ecea}.ur:last-child{border:0}.ur>div{flex:1;min-width:0}.ur b{display:block;font-size:16px}.ur span.e{font-size:13px;color:#666;word-break:break-all}
+.bd{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#e1efec;color:#0f5f5c}.bd.a{background:#fde9c7;color:#8a5a00}
+.rm{border:1.5px solid #d9776c;color:#c0392b;background:#fff;border-radius:9px;padding:7px 11px;font-size:14px;font-weight:700}
+.tabs button{font-size:15px;padding:10px 4px}
 </style></head><body>
 <header><span>🕌 কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ ইয়ুথ ফান্ড</span><span id="who" style="font-size:12px;font-weight:400;opacity:.9"></span><button id="gear" title="সেটিং">⚙︎</button></header>
 <main id="app"></main>
@@ -39,6 +52,7 @@ async function load(){
   $('#who').textContent='👤 '+S.me.name;
 }
 function setup(msg){
+  document.body.className='';
   $('#app').innerHTML=`<div id="lock"><h3>সেটআপ</h3>${msg?`<div class="card err">${msg}</div>`:''}
   <label>Apps Script Web App লিংক</label><input id="api" value="${S.api}" placeholder="https://script.google.com/macros/s/.../exec">
   <label>Google Client ID</label><input id="cid" value="${S.cid}" placeholder="xxxx.apps.googleusercontent.com">
@@ -49,7 +63,8 @@ function setup(msg){
 function gsiReady(){return new Promise(res=>{const t=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.id){clearInterval(t);res()}},100)})}
 let gsiInit=false;
 async function signIn(msg){
-  $('#app').innerHTML=`<div id="lock"><h3>সাইন-ইন</h3>${msg?`<div class="card err">${msg}</div>`:''}<div class="card">আপনার Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন। কে এন্ট্রি দিল তা History-তে লেখা থাকবে।</div><div id="gbtn"></div></div>`;
+  document.body.className='login';
+  $('#app').innerHTML=`<div class="lg"><div class="lc"><div class="lm">🕌</div><h1>কুঞ্জশ্রীপুর-সাহেবনগর<br>জামে মসজিদ ইয়ুথ ফান্ড</h1><p>অনুদান ব্যবস্থাপনা অ্যাপে স্বাগতম</p>${msg?`<div class="card err">${msg}</div>`:''}<div id="gbtn"></div><hr><small>শুধু অনুমোদিত সদস্যরাই সাইন-ইন করতে পারবেন।<br>সাইন-ইনে সমস্যা হলে অ্যাডমিনের সাথে যোগাযোগ করুন।</small></div></div>`;
   await gsiReady();
   if(!gsiInit){google.accounts.id.initialize({client_id:S.cid,auto_select:true,callback:async r=>{S.token=r.credential;L.set('tok',S.token);start()}});gsiInit=true}
   google.accounts.id.renderButton($('#gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',width:260});
@@ -60,10 +75,11 @@ async function start(){
   try{await load();render()}catch(e){if(S.token)setup('সংযোগ হয়নি: '+e.message)}
 }
 function render(){
-  const t=S.tab;
-  $('#app').innerHTML=`<div class="tabs"><button data-t="pay" class="${t=='pay'?'on':''}">জমা</button><button data-t="exp" class="${t=='exp'?'on':''}">খরচ</button><button data-t="hist" class="${t=='hist'?'on':''}">ইতিহাস</button></div><div id="body"></div>`;
+  document.body.className='';
+  const t=S.tab,adm=S.me&&S.me.role=='admin';
+  $('#app').innerHTML=`<div class="tabs"><button data-t="pay" class="${t=='pay'?'on':''}">জমা</button><button data-t="exp" class="${t=='exp'?'on':''}">খরচ</button><button data-t="hist" class="${t=='hist'?'on':''}">ইতিহাস</button>${adm?`<button data-t="usr" class="${t=='usr'?'on':''}">ইউজার</button>`:''}</div><div id="body"></div>`;
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
-  if(t=='pay')payUI();else if(t=='exp')expUI();else histUI();
+  if(t=='pay')payUI();else if(t=='exp')expUI();else if(t=='usr'&&adm)usrUI();else histUI();
 }
 function payUI(){
   const opts=S.donors.map(d=>`<option value="${d.id}">${d.id}. ${d.name} — পিতাঃ ${d.father}</option>`).join('');
@@ -111,6 +127,27 @@ function expUI(){
 }
 function histUI(){
   $('#body').innerHTML=`<div class="card hist">${S.recent.map(r=>`<div class="${r.status=='undone'?'undone':''}">${r.type=='payment'?'জমা':'খরচ'} · ${r.name} · ${fm(r.amount)} টাকা<br><span class="sm">${new Date(r.time).toLocaleString('bn-BD')} · ${r.tab} · 👤 ${r.by||'—'}</span></div>`).join('')||'এখনো কোনো এন্ট্রি নেই'}</div>`;
+}
+async function usrUI(){
+  $('#body').innerHTML='<div class="card sm">লোড হচ্ছে…</div>';
+  try{const j=await call({action:'listUsers'});if(!j.ok)throw new Error(j.error);drawUsers(j.data.users)}
+  catch(e){$('#body').innerHTML=`<div class="card err">${e.message}</div>`}
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function drawUsers(us){
+  $('#body').innerHTML=`<div class="card">${us.map(u=>`<div class="ur"><div><b>${esc(u.name)}</b><span class="e">${esc(u.email)}</span></div><span class="bd ${u.role=='admin'?'a':''}">${u.role=='admin'?'অ্যাডমিন':'কালেক্টর'}</span>${u.email==S.me.email?'':`<button class="rm" data-e="${esc(u.email)}">বাদ</button>`}</div>`).join('')}</div>
+  <h3 style="margin:20px 0 0;color:#0f5f5c">নতুন ব্যবহারকারী যোগ করুন</h3>
+  <label>নাম</label><input id="un" placeholder="যেমনঃ Bijoy">
+  <label>Google ইমেইল</label><input id="ue" type="email" inputmode="email" autocapitalize="off" placeholder="name@gmail.com">
+  <label>ভূমিকা</label><select id="ur"><option value="collector">কালেক্টর (জমা/খরচ এন্ট্রি দিতে পারবে)</option><option value="admin">অ্যাডমিন (সবকিছু)</option></select>
+  <button class="go" id="uadd">যোগ করুন</button><div id="res"></div>
+  <div class="card warn sm" style="margin-top:16px">যোগ করার পর ওই ইমেইল দিয়ে সাইন-ইন করা যাবে। অ্যাপটি এখনো Google-এ "Testing" অবস্থায় থাকলে একই ইমেইল Google Cloud-এর Test users-এও যোগ করতে হবে।</div>`;
+  document.querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.e+' কে বাদ দেবেন?'))return;
+    try{const j=await call({action:'removeUser',email:b.dataset.e});if(!j.ok)throw new Error(j.error);drawUsers(j.data.users)}catch(e){alert(e.message)}});
+  $('#uadd').onclick=async()=>{const name=$('#un').value.trim(),email=$('#ue').value.trim();if(!name||!email)return alert('নাম ও ইমেইল দিন');
+    $('#uadd').disabled=true;
+    try{const j=await call({action:'addUser',name,email,role:$('#ur').value});if(!j.ok)throw new Error(j.error);drawUsers(j.data.users);$('#res').innerHTML=`<div class="card ok">✔ ${esc(name)} যোগ হয়েছে</div>`}
+    catch(e){$('#res').innerHTML=`<div class="card err">${esc(e.message)}</div>`;$('#uadd').disabled=false}};
 }
 $('#gear').onclick=()=>setup('');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
