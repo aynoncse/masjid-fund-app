@@ -270,8 +270,6 @@ function repDraw(){
     <div class="sm" style="margin:10px 4px">জমার হিসাবে ভাঙতি (১০–৪০ টাকা) ধরা আছে।</div>`;
   }else if(v=='mem'){
     h=`<input id="mq" class="srch" placeholder="নাম, পিতার নাম বা নম্বর লিখুন" value="${esc(S.mq||'')}" autocomplete="off"><div class="sm" id="mc" style="margin:2px 4px 8px"></div><div id="ml"></div>`;
-  }else if(v=='don'){
-    h=`<div class="sm" style="margin:0 4px 8px"><i class="dt p"></i> জমা &nbsp; <i class="dt u"></i> অনাদায়ী &nbsp;(আগস্ট ২০২৫ থেকে বর্তমান মাস পর্যন্ত)</div><div class="card" style="padding:4px 16px 8px">${ds.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>পিতাঃ ${esc(d.father)} · ${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span><div class="dots">${d.st.split('').map(c=>`<i class="dt ${c=='P'?'p':'u'}"></i>`).join('')}</div></div><div class="ha"><em>৳${fm(d.paid)}</em>${d.due>0?`<i>অনাদায়ী ৳${fm(d.due)}</i>`:''}</div></div>`).join('')}</div>`;
   }else if(v=='due'){
     const L2=ds.filter(d=>d.due>0).sort((a,b)=>b.due-a.due);
     h=`<div class="stats"><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div><div class="stat"><span>অনাদায়ী দাতা</span><b>${bn(L2.length)} জন</b></div></div>`+(L2.length?`<div class="card" style="padding:4px 16px 8px">${L2.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>${d.monthly>0?bn(d.unpaid)+' মাস × ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)+' (অর্থবছর হিসাবে)'}</span></div><div class="ha due"><em>৳${fm(d.due)}</em></div></div>`).join('')}</div>`:'<div class="card empty">কারও অনাদায়ী নেই 🎉</div>');
@@ -279,7 +277,7 @@ function repDraw(){
     let last='';const by={};R.expenses.forEach(e=>{(by[e.tab]=by[e.tab]||{m:e.m,y:e.y,t:0,l:[]});by[e.tab].t+=e.amount;by[e.tab].l.push(e)});
     h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
   }
-  $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['mem','সদস্য'],['don','দাতা'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
+  $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['mem','সদস্য'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{S.rv=b.dataset.v;repDraw()});
   $('#rf').onclick=()=>repUI(true);
   if(v=='mem'){memDraw();$('#mq').oninput=e=>{S.mq=e.target.value;memDraw()}}
