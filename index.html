@@ -169,7 +169,7 @@ function payUI(){
   const lab=d=>`${d.id}. ${d.name} — পিতাঃ ${d.father}`;let cur=S.donors[0];
   const setPick=d=>{if(!d)return;cur=d;$('#did').value=d.id;$('#q').value=lab(d)};
   const pick=id=>{setPick(S.donors.find(x=>x.id==id));$('#dl').classList.remove('on');$('#q').blur()};
-  const drawList=q=>{const k=q.trim(),ms=S.donors.filter(d=>!k||lab(d).includes(k));
+  const drawList=q=>{const ms=fzSearch(S.donors,q);
     $('#dl').innerHTML=ms.length?ms.map(d=>`<div class="di ${cur&&d.id==cur.id?'on':''}" data-i="${d.id}"><b>${esc(d.name)}</b><span>${d.id} · পিতাঃ ${esc(d.father)}</span></div>`).join(''):'<div class="di no">কাউকে পাওয়া যায়নি</div>';
     $('#dl').classList.add('on');$('#dl').querySelectorAll('.di[data-i]').forEach(e=>e.onmousedown=ev=>{ev.preventDefault();pick(e.dataset.i)})};
   setPick(cur);
@@ -179,6 +179,20 @@ function payUI(){
   $('#q').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();const f=$('#dl .di[data-i]');if(f)pick(f.dataset.i)}};
   $('#save').onclick=()=>savePay(false);
 }
+const FZ={'ক':'k','খ':'k','গ':'g','ঘ':'g','ঙ':'n','চ':'c','ছ':'c','জ':'j','ঝ':'j','ঞ':'n','ট':'t','ঠ':'t','ড':'d','ঢ':'d','ণ':'n','ত':'t','থ':'t','দ':'d','ধ':'d','ন':'n','প':'p','ফ':'p','ব':'b','ভ':'b','ম':'m','য':'j','র':'r','ল':'l','শ':'s','ষ':'s','স':'s','হ':'','ৎ':'t','ং':'n'};
+const fzSk=s=>{s=(s||'').toLowerCase().normalize('NFC').replace(/ড়|ঢ়/g,'র').replace(/য়/g,'').replace(/ক্ষ/g,'kk').replace(/জ্ঞ/g,'g');let o='';
+  for(const c of s){if(FZ[c]!==undefined)o+=FZ[c];else if(/[a-z]/.test(c))o+=c;else if(/\s/.test(c))o+=' '}
+  return o.replace(/sh/g,'s').replace(/ch/g,'c').replace(/kh/g,'k').replace(/gh/g,'g').replace(/th/g,'t').replace(/dh/g,'d').replace(/ph/g,'p').replace(/bh/g,'b').replace(/jh/g,'j').replace(/ng/g,'n').replace(/ck/g,'k').replace(/[qx]/g,'k').replace(/v/g,'b').replace(/f/g,'p').replace(/z/g,'j').replace(/[aeiouywh]/g,'').replace(/(.)\1+/g,'$1')};
+const fzEd=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]};
+const fzWs=(q,w)=>{if(!q||!w)return null;if(w==q)return 0;if(w.startsWith(q))return 1;if(q.length>1&&w.includes(q))return 2;const t=q.length>=5?2:q.length>=3?1:0;if(!t)return null;let b=9;for(let l=Math.max(1,q.length-1);l<=Math.min(w.length,q.length+1);l++)b=Math.min(b,fzEd(q,w.slice(0,l)));return b<=t?3+b:null};
+const fzSearch=(list,raw)=>{const k=(raw||'').trim();if(!k)return list;const kl=k.toLowerCase(),qs=k.split(/\s+/).map(fzSk).filter(Boolean),out=[];
+  for(const d of list){let sc=null;
+    if((d.id+'. '+d.name+' '+d.father).toLowerCase().includes(kl))sc=-1;
+    else if(qs.length&&!/^\d+$/.test(k)){const nw=(d.name+' '+d.father).split(/\s+/).map(fzSk).filter(Boolean);let tot=0,ok=true;
+      for(const q of qs){let b=null;for(const w of nw){const s=fzWs(q,w);if(s!==null&&(b===null||s<b))b=s}if(b===null){ok=false;break}tot+=b}
+      if(ok)sc=tot}
+    if(sc!==null)out.push([sc,d])}
+  return out.sort((a,b)=>a[0]-b[0]||a[1].id-b[1].id).map(x=>x[1])};
 function done(o){
   $('#body').innerHTML=`<div class="done"><div class="ck">${CHECK}</div><h2>${esc(o.title)}</h2><div class="sm">${esc(o.meta||'')}</div>
   <div class="card rc">${o.rows.map((r,i)=>`<div class="rw ${i==o.big?'big':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
