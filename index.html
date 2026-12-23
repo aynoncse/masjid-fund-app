@@ -1,5 +1,5 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f5f5c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><title>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ ইয়ুথ ফান্ড</title>
+<meta name="theme-color" content="#0f5f5c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><title>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ | ইয়ুথ ফান্ড</title>
 <style>
 :root{--p:#0f5f5c;--pd:#0a4644;--pl:#e6f2f0;--pm:#cfe0dc;--ink:#1c2b2a;--mut:#5d7370;--bg:#f1f6f5;--gold:#f4c95d;--ok:#1f7a4d;--okb:#e8f5ec;--er:#c0392b;--erb:#fdecea;--wb:#fff3cd;--sh:0 2px 12px rgba(15,95,92,.09)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -7,7 +7,7 @@ body{margin:0;font-family:system-ui,"Noto Sans Bengali","Hind Siliguri",sans-ser
 button{font-family:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#126b67,#0a4644);color:#fff;padding:9px max(14px,calc((100% - 560px)/2 + 14px));padding-top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;box-shadow:0 2px 14px rgba(10,70,68,.28)}
 header img{width:38px;height:38px;border-radius:11px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.bt{flex:1;min-width:0;line-height:1.2}.bt small{display:block;font-size:11.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bt b{font-size:18px}
+.bt{flex:1;min-width:0;line-height:1.2}.bt small{display:block;font-size:11.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bt b{font-size:18px}.bt b::before{content:"";display:inline-block;width:3px;height:14px;background:var(--gold);border-radius:2px;margin-right:7px;vertical-align:-2px}
 #who{display:flex;align-items:center;gap:7px;font-size:13px;opacity:.95}
 #who i{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#0a4644;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
 #who span{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -77,7 +77,7 @@ body.login header{display:none}body.login main{max-width:none;padding:0}
 .lg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .lc{width:100%;max-width:400px;background:#fff;border-radius:24px;box-shadow:0 18px 50px rgba(15,95,92,.16);padding:34px 28px 26px;text-align:center}
 .lm{width:92px;height:92px;margin:0 auto 16px}.lm img{width:100%;height:100%;border-radius:26px;box-shadow:0 10px 26px rgba(15,95,92,.38)}
-.lc h1{font-size:20px;line-height:1.4;margin:0 0 6px;color:#0f3f3d}.lc p{margin:0 0 24px;color:#5d7370;font-size:14px}
+.sep{display:block;width:36px;height:3px;border-radius:2px;background:var(--gold);margin:9px auto}.lc h1{font-size:20px;line-height:1.4;margin:0 0 6px;color:#0f3f3d}.lc p{margin:0 0 24px;color:#5d7370;font-size:14px}
 .lc .err{text-align:left;font-size:14px;margin:0 0 16px;padding:12px 14px}#gbtn{display:flex;justify-content:center;min-height:44px}
 .lc hr{border:0;border-top:1px solid #e3ecea;margin:24px 0 14px}.lc small{color:#7b8f8c;font-size:12.5px;line-height:1.5;display:block}
 #lock{padding:10px}
@@ -137,7 +137,7 @@ function gsiReady(){return new Promise(res=>{const t=setInterval(()=>{if(window.
 let gsiInit=false;
 async function signIn(msg){
   document.body.className='login';setNav(false);$('#who').innerHTML='';
-  $('#app').innerHTML=`<div class="lg"><div class="lc"><div class="lm"><img src="logo.svg" alt=""></div><h1>কুঞ্জশ্রীপুর-সাহেবনগর<br>জামে মসজিদ ইয়ুথ ফান্ড</h1><p>অনুদান ব্যবস্থাপনা অ্যাপে স্বাগতম</p>${msg?`<div class="card err">${esc(msg)}</div>`:''}<div id="gbtn"></div><hr><small>শুধু অনুমোদিত সদস্যরাই সাইন-ইন করতে পারবেন।<br>সাইন-ইনে সমস্যা হলে অ্যাডমিনের সাথে যোগাযোগ করুন।</small></div></div>`;
+  $('#app').innerHTML=`<div class="lg"><div class="lc"><div class="lm"><img src="logo.svg" alt=""></div><h1>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ<span class="sep"></span>ইয়ুথ ফান্ড</h1><p>অনুদান ব্যবস্থাপনা অ্যাপে স্বাগতম</p>${msg?`<div class="card err">${esc(msg)}</div>`:''}<div id="gbtn"></div><hr><small>শুধু অনুমোদিত সদস্যরাই সাইন-ইন করতে পারবেন।<br>সাইন-ইনে সমস্যা হলে অ্যাডমিনের সাথে যোগাযোগ করুন।</small></div></div>`;
   await gsiReady();
   if(!gsiInit){google.accounts.id.initialize({client_id:S.cid,auto_select:true,callback:async r=>{S.token=r.credential;L.set('tok',S.token);start()}});gsiInit=true}
   google.accounts.id.renderButton($('#gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',width:260});
