@@ -90,6 +90,7 @@ input[readonly]{background:#eef3f2;color:#55706d;cursor:default}
 .hi .ha.due em{color:var(--er)}.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.rb{width:auto;height:36px;padding:0 14px;font-size:14px}.chips.sc{overflow-x:auto}.chips.sc button{white-space:nowrap}
 .skl{display:block;background:linear-gradient(90deg,#e1ebe9 25%,#f2f7f6 40%,#e1ebe9 60%);background-size:400% 100%;animation:shm 1.4s ease infinite;border-radius:10px}@keyframes shm{0%{background-position:100% 50%}100%{background-position:0 50%}}@media(prefers-reduced-motion:reduce){.skl{animation:none}}
 .skr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e8f0ee}.skr:last-child{border:0}.skr .c{flex:1;display:grid;gap:8px}
+.srch{width:100%;height:46px;border:1.5px solid var(--pm);border-radius:14px;padding:0 14px;font-size:16px;background:#fff;margin:0 0 8px}.mb{cursor:pointer;border-bottom:1px solid #e8f0ee}.mb:last-child{border:0}.mb .hi{border:0}.av{width:40px;height:40px;border-radius:50%;background:#dcebe9;color:var(--p);display:grid;place-items:center;font-weight:800;flex:none}.bd{font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}.bd.p{background:#e1f3ea;color:#17744a}.bd.u{background:#fdebe6;color:#b3401f}.md{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 0 14px 52px}.md span{display:block;font-size:12px;color:var(--mut)}.md b{font-size:15px}
 </style></head><body>
 <header><img src="logo.svg" alt=""><div class="bt"><small>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ-</small><b>ইয়ুথ ফান্ড</b></div><div id="who"></div><button id="gear" title="অ্যাকাউন্ট" aria-label="অ্যাকাউন্ট"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button></header>
 <main id="app"></main>
@@ -267,6 +268,8 @@ function repDraw(){
     h=`<div class="stats"><div class="stat"><span>মোট জমা</span><b>৳${fm(tc)}</b></div><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>ফান্ড ব্যালেন্স</span><b>৳${fm(tc-te)}</b></div><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div></div>
     <div class="card" style="padding:4px 16px 8px"><div class="mr hd2"><span>মাস</span><span>জমা</span><span>খরচ</span></div>${ms.slice().reverse().map(m=>`<div class="mr"><span>${esc(mlab(m.m,m.y))}</span><span class="g">৳${fm(m.collected)}</span><span class="o">${m.expense?'৳'+fm(m.expense):'—'}</span></div>`).join('')}</div>
     <div class="sm" style="margin:10px 4px">জমার হিসাবে ভাঙতি (১০–৪০ টাকা) ধরা আছে।</div>`;
+  }else if(v=='mem'){
+    h=`<input id="mq" class="srch" placeholder="নাম, পিতার নাম বা নম্বর লিখুন" value="${esc(S.mq||'')}" autocomplete="off"><div class="sm" id="mc" style="margin:2px 4px 8px"></div><div id="ml"></div>`;
   }else if(v=='don'){
     h=`<div class="sm" style="margin:0 4px 8px"><i class="dt p"></i> জমা &nbsp; <i class="dt u"></i> অনাদায়ী &nbsp;(আগস্ট ২০২৫ থেকে বর্তমান মাস পর্যন্ত)</div><div class="card" style="padding:4px 16px 8px">${ds.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>পিতাঃ ${esc(d.father)} · ${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span><div class="dots">${d.st.split('').map(c=>`<i class="dt ${c=='P'?'p':'u'}"></i>`).join('')}</div></div><div class="ha"><em>৳${fm(d.paid)}</em>${d.due>0?`<i>অনাদায়ী ৳${fm(d.due)}</i>`:''}</div></div>`).join('')}</div>`;
   }else if(v=='due'){
@@ -276,9 +279,17 @@ function repDraw(){
     let last='';const by={};R.expenses.forEach(e=>{(by[e.tab]=by[e.tab]||{m:e.m,y:e.y,t:0,l:[]});by[e.tab].t+=e.amount;by[e.tab].l.push(e)});
     h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
   }
-  $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['don','দাতা'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
+  $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['mem','সদস্য'],['don','দাতা'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{S.rv=b.dataset.v;repDraw()});
   $('#rf').onclick=()=>repUI(true);
+  if(v=='mem'){memDraw();$('#mq').oninput=e=>{S.mq=e.target.value;memDraw()}}
+}
+function memDraw(){
+  const ds=S.rep.donors,ms=fzSearch(ds,S.mq||''),o=S.mo;
+  $('#mc').textContent=(S.mq||'').trim()?bn(ms.length)+' জন পাওয়া গেছে (মোট '+bn(ds.length)+' জন)':'মোট '+bn(ds.length)+' জন সদস্য';
+  $('#ml').innerHTML=ms.length?`<div class="card" style="padding:4px 16px 8px">${ms.map(d=>{const mo=d.monthly>0,open=o==d.id;
+    return `<div class="mb" data-i="${d.id}"><div class="hi"><div class="av">${esc((d.name||'?').trim().charAt(0))}</div><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>পিতাঃ ${esc(d.father||'—')} · ${mo?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span></div><div class="ha">${d.due>0?'<i class="bd u">অনাদায়ী</i>':'<i class="bd p">হালনাগাদ</i>'}</div></div>${open?`<div class="md"><div><span>মোট জমা</span><b>৳${fm(d.paid)}</b></div><div><span>জমা মাস</span><b>${bn(d.months)}</b></div><div><span>অনাদায়ী মাস</span><b>${bn(d.unpaid)}</b></div><div><span>অনাদায়ী টাকা</span><b>${d.due>0?'৳'+fm(d.due):'—'}</b></div><div class="dots" style="grid-column:1/-1">${d.st.split('').map(c=>`<i class="dt ${c=='P'?'p':'u'}"></i>`).join('')}</div></div>`:''}</div>`}).join('')}</div>`:'<div class="card empty">কাউকে পাওয়া যায়নি</div>';
+  document.querySelectorAll('#ml .mb').forEach(x=>x.onclick=()=>{const i=Number(x.dataset.i);S.mo=S.mo==i?0:i;memDraw()});
 }
 function histUI(){
   const f=S.hf,all=S.recent||[],list=all.filter(r=>f=='all'||(f=='pay'?r.type=='payment':r.type!='payment'));
