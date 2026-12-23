@@ -83,6 +83,7 @@ body.login header{display:none}body.login main{max-width:none;padding:0}
 .lc .err{text-align:left;font-size:14px;margin:0 0 16px;padding:12px 14px}#gbtn{display:flex;justify-content:center;min-height:44px}
 .lc hr{border:0;border-top:1px solid #e3ecea;margin:24px 0 14px}.lc small{color:#7b8f8c;font-size:12.5px;line-height:1.5;display:block}
 #lock{padding:10px}
+input[readonly]{background:#eef3f2;color:#55706d;cursor:default}
 </style></head><body>
 <header><img src="logo.svg" alt=""><div class="bt"><small>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ-</small><b>ইয়ুথ ফান্ড</b></div><div id="who"></div><button id="gear" title="অ্যাকাউন্ট" aria-label="অ্যাকাউন্ট"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button></header>
 <main id="app"></main>
@@ -163,7 +164,7 @@ function payUI(){
   <div class="card"><div class="f"><label>অনুদানের পরিমাণ</label><div class="amt"><b>৳</b><input id="amt" type="number" inputmode="numeric" placeholder="0"></div></div>
   <div class="f"><label>জমার মাধ্যম</label><div class="seg"><button data-m="bKash" class="${S.method=='bKash'?'on':''}">bKash</button><button data-m="Cash" class="${S.method=='Cash'?'on':''}">Cash</button></div></div>
   <div class="f"><label>তারিখ</label><input id="date" type="date" value="${today()}"></div>
-  <div class="f"><label>গ্রহণ করেছেন</label><input id="rcv" value="${esc(L.get('rcv')||S.me.name)}"></div></div>
+  <div class="f"><label>গ্রহণ করেছেন</label><input id="rcv" value="${esc(S.me.role=='admin'?(L.get('rcv')||S.me.name):S.me.name)}"${S.me.role=='admin'?'':' readonly'}></div></div>
   <button class="go" id="save">সংরক্ষণ করুন</button><div id="res" style="margin-top:12px"></div>`;
   document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.method=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x==b))});
   const lab=d=>`${d.id}. ${d.name} — পিতাঃ ${d.father}`;let cur=S.donors[0];
