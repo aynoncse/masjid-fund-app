@@ -91,6 +91,7 @@ input[readonly]{background:#eef3f2;color:#55706d;cursor:default}
 .skl{display:block;background:linear-gradient(90deg,#e1ebe9 25%,#f2f7f6 40%,#e1ebe9 60%);background-size:400% 100%;animation:shm 1.4s ease infinite;border-radius:10px}@keyframes shm{0%{background-position:100% 50%}100%{background-position:0 50%}}@media(prefers-reduced-motion:reduce){.skl{animation:none}}
 .skr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e8f0ee}.skr:last-child{border:0}.skr .c{flex:1;display:grid;gap:8px}
 .srch{width:100%;height:46px;border:1.5px solid var(--pm);border-radius:14px;padding:0 14px;font-size:16px;background:#fff;margin:0 0 8px}.mb{cursor:pointer;border-bottom:1px solid #e8f0ee}.mb:last-child{border:0}.mb .hi{border:0}.av{width:40px;height:40px;border-radius:50%;background:#dcebe9;color:var(--p);display:grid;place-items:center;font-weight:800;flex:none}.bd{font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}.bd.p{background:#e1f3ea;color:#17744a}.bd.u{background:#fdebe6;color:#b3401f}.md{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 0 14px 52px}.md span{display:block;font-size:12px;color:var(--mut)}.md b{font-size:15px}
+.hero{background:linear-gradient(135deg,#0f5f5c,#0a4644);color:#fff;border-radius:22px;padding:18px 18px 16px;margin:0 0 12px;box-shadow:var(--sh)}.hero small{opacity:.8;font-size:13.5px;font-weight:700}.hero .big{font-size:34px;font-weight:800;margin:2px 0 12px}.hero .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero .two2 div{background:rgba(255,255,255,.12);border-radius:13px;padding:9px 12px}.hero .two2 span{display:block;font-size:12.5px;opacity:.85}.hero .two2 b{font-size:17px}.gr{font-size:14.5px;color:var(--mut);font-weight:700;margin:2px 4px 10px}.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.qa button{height:50px;border:0;border-radius:14px;background:var(--p);color:#fff;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}.qa button.o{background:#fff;color:var(--p);border:1.5px solid var(--p)}.qa .i{width:20px;height:20px}.pg{height:10px;border-radius:99px;background:#dce8e5;overflow:hidden;margin:8px 0 6px}.pg i{display:block;height:100%;background:linear-gradient(90deg,#2fa36b,#1f7a4d);border-radius:99px}.bars{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:10px}.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}.bp{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}.bp i{display:block;width:42%;max-width:18px;border-radius:5px 5px 0 0;min-height:2px}.bp i.g{background:#1f7a4d}.bp i.o{background:#e0a33b}.bc span{font-size:11.5px;color:var(--mut);font-weight:700}.lgd{font-size:12.5px;color:var(--mut);margin-top:8px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}.sh2{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 8px}.sh2 b{color:var(--pd);font-size:16px}.sh2 a{color:var(--p);font-weight:700;font-size:14px}
 </style></head><body>
 <header><img src="logo.svg" alt=""><div class="bt"><small>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ-</small><b>ইয়ুথ ফান্ড</b></div><div id="who"></div><button id="gear" title="অ্যাকাউন্ট" aria-label="অ্যাকাউন্ট"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button></header>
 <main id="app"></main>
@@ -104,9 +105,9 @@ const L={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);const fm=n=>bn(Number(n).toLocaleString('en-US'));
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
-const IC={rep:ic('<path d="M5 20V11m5 9V5m5 15v-7m5 7V8"/>'),pay:ic('<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>'),exp:ic('<path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/>'),hist:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),usr:ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/>')};
+const IC={home:ic('<path d="M3 11l9-7.5 9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/>'),rep:ic('<path d="M5 20V11m5 9V5m5 15v-7m5 7V8"/>'),pay:ic('<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>'),exp:ic('<path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16"/>'),hist:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),usr:ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/>')};
 const CHECK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-let S={api:CFG.api||L.get('api')||'',cid:CFG.clientId||L.get('cid')||'',token:L.get('tok')||'',me:null,donors:[],recent:[],tab:'pay',method:'bKash',last:null,hf:'all'};
+let S={api:CFG.api||L.get('api')||'',cid:CFG.clientId||L.get('cid')||'',token:L.get('tok')||'',me:null,donors:[],recent:[],tab:'home',method:'bKash',last:null,hf:'all'};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const dmy=s=>s.split('-').reverse().join('/');
 let _tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -120,7 +121,7 @@ function ask(o){return new Promise(res=>{
 })}
 function setNav(on){const n=$('#nav');if(!on){n.innerHTML='';return}
   const adm=S.me&&S.me.role=='admin',t=S.tab;
-  const tabs=[['pay','জমা'],['exp','খরচ'],['rep','রিপোর্ট'],['hist','ইতিহাস']];if(adm)tabs.push(['usr','ইউজার']);
+  const tabs=[['home','হোম'],['pay','জমা'],['exp','খরচ'],['rep','রিপোর্ট'],['hist','ইতিহাস']];if(adm)tabs.push(['usr','ইউজার']);
   n.innerHTML=tabs.map(x=>`<button data-t="${x[0]}" class="${t==x[0]?'on':''}">${IC[x[0]]}${x[1]}</button>`).join('');
   n.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});}
 async function call(body){
@@ -131,7 +132,7 @@ async function call(body){
 }
 async function load(){
   const j=await call({action:'bootstrap'});
-  if(!j.ok)throw new Error(j.error);S.donors=j.data.donors;S.recent=j.data.recent;S.me=j.data.me;
+  if(!j.ok)throw new Error(j.error);S.rep=null;S.donors=j.data.donors;S.recent=j.data.recent;S.me=j.data.me;
   $('#who').innerHTML=`<i>${esc((S.me.name||'?').trim().charAt(0).toUpperCase())}</i><span>${esc(S.me.name)}</span>`;
 }
 const skb=(w,h,x)=>`<i class="skl" style="width:${w};height:${h}px;${x||''}"></i>`;
@@ -141,7 +142,7 @@ const SK={
   list:n=>`<div aria-busy="true">${skb('120px',26,'margin:6px 0 14px')}<div style="display:flex;gap:8px;margin-bottom:12px">${skb('64px',38,'border-radius:99px')}${skb('64px',38,'border-radius:99px')}${skb('64px',38,'border-radius:99px')}</div><div class="card" style="padding:4px 16px 8px">${Array(n||6).fill(skRow()).join('')}</div></div>`,
   stats:()=>`<div aria-busy="true">${skb('120px',26,'margin:6px 0 14px')}<div style="display:flex;gap:8px;margin-bottom:12px">${skb('96px',38,'border-radius:99px')}${skb('64px',38,'border-radius:99px')}${skb('76px',38,'border-radius:99px')}</div><div class="stats">${Array(4).fill(`<div class="stat">${skb('50%',12,'margin-bottom:10px')}${skb('70%',22)}</div>`).join('')}</div><div class="card" style="padding:4px 16px 8px">${Array(5).fill(skRow()).join('')}</div></div>`
 };
-function loading(){document.body.className='';setNav(false);const t=S.tab;$('#app').innerHTML=t=='pay'||t=='exp'?SK.form():t=='rep'?SK.stats():SK.list(6)}
+function loading(){document.body.className='';setNav(false);const t=S.tab;$('#app').innerHTML=t=='pay'||t=='exp'?SK.form():t=='rep'||t=='home'?SK.stats():SK.list(6)}
 function setup(msg){
   document.body.className='';setNav(false);
   $('#app').innerHTML=`<div id="lock"><h2 class="t">সেটআপ</h2>${msg?`<div class="card err">${msg}</div>`:''}<div class="card">
@@ -170,7 +171,7 @@ function render(){
   const t=S.tab,adm=S.me&&S.me.role=='admin';
   setNav(true);
   $('#app').innerHTML='<div id="body"></div>';
-  if(t=='pay')payUI();else if(t=='exp')expUI();else if(t=='rep')repUI();else if(t=='usr'&&adm)usrUI();else histUI();
+  if(t=='home')homeUI();else if(t=='pay')payUI();else if(t=='exp')expUI();else if(t=='rep')repUI();else if(t=='usr'&&adm)usrUI();else histUI();
 }
 function payUI(){
   $('#body').innerHTML=`<h2 class="t">অনুদান জমা</h2>
@@ -254,6 +255,33 @@ function expUI(){
 }
 const BNM=['জানুয়ারী','ফেব্রুয়ারী','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 const mlab=(m,y)=>BNM[m]+' '+bn(y);
+async function homeUI(force){
+  if(force||!S.rep){$('#body').innerHTML=SK.stats();
+    try{const j=await call({action:'report'});if(!j.ok)throw new Error(j.error);S.rep=j.data}
+    catch(e){if(S.tab!='home')return;$('#body').innerHTML=`<h2 class="t">হোম</h2><div class="card err">${esc(e.message)}</div><button class="btn2" id="rf">আবার চেষ্টা করুন</button>`;$('#rf').onclick=()=>homeUI(true);return}}
+  if(S.tab!='home')return;
+  homeDraw();
+}
+const BSH=['জানু','ফেব','মার্চ','এপ্রি','মে','জুন','জুলা','আগ','সেপ্টে','অক্টো','নভে','ডিসে'];
+function homeDraw(){
+  const R=S.rep,ms=R.months,ds=R.donors,cur=ms[ms.length-1]||{m:0,y:0,collected:0,expense:0};
+  const tc=ms.reduce((a,m)=>a+m.collected,0),te=ms.reduce((a,m)=>a+m.expense,0),dd=ds.filter(d=>d.due>0),td=ds.reduce((a,d)=>a+d.due,0);
+  const pn=ds.filter(d=>d.st.slice(-1)=='P').length,pc=ds.length?Math.round(pn/ds.length*100):0;
+  const l6=ms.slice(-6),mx=Math.max(1,...l6.map(m=>Math.max(m.collected,m.expense)));
+  const tm=t=>new Date(t).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'}),dl=t=>new Date(t).toDateString()==new Date().toDateString()?'আজ':new Date(t).toLocaleDateString('bn-BD',{day:'numeric',month:'short'});
+  const rc=(S.recent||[]).slice(0,5);
+  $('#body').innerHTML=`<div class="rh"><div class="gr">আসসালামু আলাইকুম, ${esc((S.me.name||'').split(' ')[0])}</div><button class="btn2 rb" id="rf">রিফ্রেশ</button></div>
+  <div class="hero"><small>ফান্ড ব্যালেন্স</small><div class="big">৳${fm(tc-te)}</div><div class="two2"><div><span>মোট জমা</span><b>৳${fm(tc)}</b></div><div><span>মোট খরচ</span><b>৳${fm(te)}</b></div></div></div>
+  <div class="qa"><button data-go="pay">${IC.pay}অনুদান জমা</button><button class="o" data-go="exp">${IC.exp}খরচ যোগ</button></div>
+  <div class="stats"><div class="stat"><span>${esc(mlab(cur.m,cur.y))}-এর জমা</span><b>৳${fm(cur.collected)}</b></div><div class="stat"><span>এ মাসের খরচ</span><b>৳${fm(cur.expense)}</b></div><div class="stat"><span>মোট সদস্য</span><b>${bn(ds.length)} জন</b></div><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div></div>
+  <div class="card"><b style="color:var(--pd)">এ মাসে জমা দিয়েছেন</b><div class="pg"><i style="width:${pc}%"></i></div><div class="sm">${bn(pn)} জন / ${bn(ds.length)} জন (${bn(pc)}%) · অনাদায়ী আছে ${bn(dd.length)} জনের</div></div>
+  <div class="card"><b style="color:var(--pd)">শেষ ৬ মাস</b><div class="bars">${l6.map(m=>`<div class="bc"><div class="bp"><i class="g" style="height:${Math.round(m.collected/mx*100)}%"></i><i class="o" style="height:${Math.round(m.expense/mx*100)}%"></i></div><span>${BSH[m.m]}</span></div>`).join('')}</div><div class="lgd"><i style="background:#1f7a4d"></i>জমা<i style="background:#e0a33b"></i>খরচ</div></div>
+  <div class="sh2"><b>সাম্প্রতিক</b><a href="#" id="ha">সব দেখুন</a></div>
+  ${rc.length?`<div class="card" style="padding:4px 16px 8px">${rc.map(r=>{const p=r.type=='payment';return `<div class="hi ${p?'':'x'} ${r.status=='undone'?'undone':''}"><div class="hd ${p?'in':'out'}">${p?IC.pay:IC.exp}</div><div class="hm"><b>${esc(r.name)}</b><span>${esc(dl(r.time))}, ${tm(r.time)} · ${esc(r.by||'—')}</span></div><div class="ha"><em>${p?'+':'−'}৳${fm(r.amount)}</em>${r.status=='undone'?'<i>বাতিল</i>':''}</div></div>`}).join('')}</div>`:'<div class="card empty">এখনো কোনো এন্ট্রি নেই</div>'}`;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;render()});
+  $('#ha').onclick=e=>{e.preventDefault();S.tab='hist';render()};
+  $('#rf').onclick=()=>homeUI(true);
+}
 async function repUI(force){
   if(force||!S.rep){$('#body').innerHTML=SK.stats();
     try{const j=await call({action:'report'});if(!j.ok)throw new Error(j.error);S.rep=j.data}
