@@ -144,8 +144,8 @@ async function call(body){
 function setWho(){$('#who').innerHTML=`<i>${esc((S.me.name||'?').trim().charAt(0).toUpperCase())}</i><span>${esc(S.me.name)}</span>`}
 async function load(keep){
   const j=await call({action:'bootstrap'});
-  if(!j.ok)throw new Error(j.error);if(!keep){S.rep=null;L.set('c_rep','')}S.donors=j.data.donors;S.recent=j.data.recent;S.me=j.data.me;setWho();
-  L.set('c_boot',JSON.stringify({donors:S.donors,recent:S.recent,me:S.me}));
+  if(!j.ok)throw new Error(j.error);if(!keep){S.rep=null;L.set('c_rep','')}S.donors=j.data.donors;S.et=j.data.expenseTypes||[];S.recent=j.data.recent;S.me=j.data.me;setWho();
+  L.set('c_boot',JSON.stringify({donors:S.donors,et:S.et,recent:S.recent,me:S.me}));
 }
 const skb=(w,h,x)=>`<i class="skl" style="width:${w};height:${h}px;${x||''}"></i>`;
 const skRow=()=>`<div class="skr">${skb('42px',42,'border-radius:50%;flex:none')}<div class="c">${skb('55%',15)}${skb('35%',11)}</div>${skb('56px',18)}</div>`;
@@ -176,7 +176,7 @@ async function start(){
   if(!S.api||!S.cid)return setup('');
   if(!S.token)return signIn('');
   let cb=null;try{cb=JSON.parse(L.get('c_boot')||'null')}catch(e){}
-  if(cb&&cb.me&&cb.donors){S.donors=cb.donors;S.recent=cb.recent||[];S.me=cb.me;setWho();render();
+  if(cb&&cb.me&&cb.donors){S.donors=cb.donors;S.et=cb.et||[];S.recent=cb.recent||[];S.me=cb.me;setWho();render();
     try{await load(true);if((S.tab=='home'||S.tab=='hist')&&window.scrollY<50)render()}catch(e){if(S.token)toast('আগের জমানো তথ্য দেখানো হচ্ছে (সংযোগ নেই)')}
     return}
   loading();
@@ -261,21 +261,20 @@ function share(msg){if(navigator.share)navigator.share({text:msg}).catch(()=>{})
 async function undo(){
   if(!await ask({title:'শেষ এন্ট্রি বাতিল করবেন?',text:'এই এন্ট্রি Sheet থেকে বাতিল হয়ে যাবে।',ok:'হ্যাঁ, বাতিল করুন',danger:true}))return;
   try{const j=await call({action:'undo'});if(!j.ok)throw new Error(j.error);toast('বাতিল হয়েছেঃ '+j.data.undone.name+' '+j.data.undone.amount);try{await load()}catch(e){}render()}catch(e){toast(e.message)}}
-const ESAL=5000;
-const EC=['ইমাম, মুয়াজ্জিনের বেতন','ক্যাশ-আউট খরচ','অন্যান্য'];
+const EC0=[{name:'ইমাম, মুয়াজ্জিনের বেতন',amount:5000,ask:false},{name:'ক্যাশ-আউট খরচ',amount:0,ask:false},{name:'অন্যান্য',amount:0,ask:true}];
 function expUI(){
-  let ec=-1,auto=false;
-  $('#body').innerHTML=`<h2 class="t">খরচ</h2><div class="card"><div class="f"><label id="ecl">খরচের ধরন</label><div class="eo" role="radiogroup" aria-labelledby="ecl">${EC.map((c,i)=>`<button type="button" role="radio" aria-checked="false" data-c="${i}">${c}</button>`).join('')}</div></div>
+  let ec=-1,auto=false;const T=S.et&&S.et.length?S.et:EC0;
+  $('#body').innerHTML=`<h2 class="t">খরচ</h2><div class="card"><div class="f"><label id="ecl">খরচের ধরন</label><div class="eo" role="radiogroup" aria-labelledby="ecl">${T.map((c,i)=>`<button type="button" role="radio" aria-checked="false" data-c="${i}">${esc(c.name)}</button>`).join('')}</div></div>
   <div class="f" id="eof" style="display:none"><label for="ep">বিবরণ লিখুন</label><input id="ep" placeholder="কীসের খরচ লিখুন" autocomplete="off"></div>
   <div class="f"><label>খরচের পরিমাণ</label><div class="amt"><b>৳</b><input id="eamt" type="number" inputmode="numeric" placeholder="০"></div></div>
   <div class="f"><label>তারিখ</label><input id="edate" type="date" value="${today()}"><div class="dcap" id="decap"></div></div></div>
   <button class="go" id="esave">খরচ সংরক্ষণ</button><div id="res" style="margin-top:12px"></div>`;
   {const dc=()=>{$('#decap').textContent=dlong($('#edate').value)};$('#edate').oninput=$('#edate').onchange=dc;dc()}
   document.querySelectorAll('.eo button').forEach(b=>b.onclick=()=>{ec=Number(b.dataset.c);document.querySelectorAll('.eo button').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
-    $('#eof').style.display=ec==2?'':'none';if(ec==2)$('#ep').focus();
-    const ea=$('#eamt');if(ec==0){if(!ea.value||auto){ea.value=ESAL;auto=true}}else if(auto){ea.value='';auto=false}});
+    const ask=T[ec].ask;$('#eof').style.display=ask?'':'none';if(ask)$('#ep').focus();
+    const ea=$('#eamt');if(T[ec].amount>0){if(!ea.value||auto){ea.value=T[ec].amount;auto=true}}else if(auto){ea.value='';auto=false}});
   $('#eamt').addEventListener('input',()=>{auto=false});
-  $('#esave').onclick=async()=>{const a=Number($('#eamt').value),dt=$('#edate').value,p=ec==2?$('#ep').value.trim():(EC[ec]||'');
+  $('#esave').onclick=async()=>{const a=Number($('#eamt').value),dt=$('#edate').value,p=ec<0?'':T[ec].ask?$('#ep').value.trim():T[ec].name;
     if(ec<0){toast('খরচের ধরন বাছুন');return}
     if(!(a>0)){toast('খরচের পরিমাণ দিন');return}
     if(!p){toast('অন্যান্য খরচের বিবরণ লিখুন');return}
