@@ -1,5 +1,5 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f5f5c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><title>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ - ইয়ুথ ফান্ড</title>
+<meta name="theme-color" content="#0f5f5c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><title>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ- ইয়ুথ ফান্ড</title>
 <style>
 :root{--p:#0f5f5c;--pd:#0a4644;--pl:#e6f2f0;--pm:#cfe0dc;--ink:#1c2b2a;--mut:#5d7370;--bg:#f1f6f5;--gold:#f4c95d;--ok:#1f7a4d;--okb:#e8f5ec;--er:#c0392b;--erb:#fdecea;--wb:#fff3cd;--sh:0 2px 12px rgba(15,95,92,.09)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -84,7 +84,7 @@ body.login header{display:none}body.login main{max-width:none;padding:0}
 .lc hr{border:0;border-top:1px solid #e3ecea;margin:24px 0 14px}.lc small{color:#7b8f8c;font-size:12.5px;line-height:1.5;display:block}
 #lock{padding:10px}
 </style></head><body>
-<header><img src="logo.svg" alt=""><div class="bt"><small>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ -</small><b>ইয়ুথ ফান্ড</b></div><div id="who"></div><button id="gear" title="অ্যাকাউন্ট" aria-label="অ্যাকাউন্ট"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button></header>
+<header><img src="logo.svg" alt=""><div class="bt"><small>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ-</small><b>ইয়ুথ ফান্ড</b></div><div id="who"></div><button id="gear" title="অ্যাকাউন্ট" aria-label="অ্যাকাউন্ট"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="ov"></div><div id="toast"></div>
@@ -139,7 +139,7 @@ function gsiReady(){return new Promise(res=>{const t=setInterval(()=>{if(window.
 let gsiInit=false;
 async function signIn(msg){
   document.body.className='login';setNav(false);$('#who').innerHTML='';
-  $('#app').innerHTML=`<div class="lg"><div class="lc"><div class="lm"><img src="logo.svg" alt=""></div><h1>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ - ইয়ুথ ফান্ড</h1><p>অনুদান ব্যবস্থাপনা অ্যাপে স্বাগতম</p>${msg?`<div class="card err">${esc(msg)}</div>`:''}<div id="gbtn"></div><hr><small>শুধু অনুমোদিত সদস্যরাই সাইন-ইন করতে পারবেন।<br>সাইন-ইনে সমস্যা হলে অ্যাডমিনের সাথে যোগাযোগ করুন।</small></div></div>`;
+  $('#app').innerHTML=`<div class="lg"><div class="lc"><div class="lm"><img src="logo.svg" alt=""></div><h1>কুঞ্জশ্রীপুর-সাহেবনগর জামে মসজিদ- ইয়ুথ ফান্ড</h1><p>অনুদান ব্যবস্থাপনা অ্যাপে স্বাগতম</p>${msg?`<div class="card err">${esc(msg)}</div>`:''}<div id="gbtn"></div><hr><small>শুধু অনুমোদিত সদস্যরাই সাইন-ইন করতে পারবেন।<br>সাইন-ইনে সমস্যা হলে অ্যাডমিনের সাথে যোগাযোগ করুন।</small></div></div>`;
   await gsiReady();
   if(!gsiInit){google.accounts.id.initialize({client_id:S.cid,auto_select:true,callback:async r=>{S.token=r.credential;L.set('tok',S.token);start()}});gsiInit=true}
   google.accounts.id.renderButton($('#gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',width:260});
