@@ -576,7 +576,11 @@ function perBar(){
   if(ry)h+=`<select id="pm" aria-label="মাস"><option value="-1">সব মাস</option>${R.months.filter(m=>m.y==ry).map(m=>`<option value="${m.m}"${rm==m.m?' selected':''}>${mlab(m.m,m.y)}</option>`).join('')}</select>`;
   return h+'</div>'}
 const CATC=['#1f7a4d','#e0a33b','#0f5f5c','#b8432f','#6b7fd7','#8a5fb0'];
-function catOf(p){const T=(S.et&&S.et.length?S.et:EC0).filter(c=>!c.ask).map(c=>c.name);return T.indexOf(p)>=0?p:'অন্যান্য'}
+function catOf(p){const T=(S.et&&S.et.length?S.et:EC0).filter(c=>!c.ask).map(c=>c.name);if(T.indexOf(p)>=0)return p;
+  /* পুরনো খরচের বিবরণ নিজের মতো করে লেখা, তাই শব্দ দেখে ধরন ধরি (শিটের ডেটা বদলায় না) */
+  const R=[[/ইমাম|মুয়াজ্জিন|মুআজ্জিন|মোয়াজ্জিন/,'ইমাম, মুয়াজ্জিনের বেতন'],[/ক্যাশ.?আউট|ট্রান(স|জ)ফার|চার্জ/,'ক্যাশ-আউট খরচ']];
+  for(const r of R)if(r[0].test(p||'')&&T.indexOf(r[1])>=0)return r[1];
+  return 'অন্যান্য'}
 function catList(ex){const g={};ex.forEach(e=>{const k=catOf(e.purpose);g[k]=(g[k]||0)+e.amount});const tot=Object.values(g).reduce((a,b)=>a+b,0)||1;
   return Object.keys(g).sort((a,b)=>g[b]-g[a]).map(k=>({k,v:g[k],p:Math.round(g[k]/tot*100)}))}
 function catCard(ex){
