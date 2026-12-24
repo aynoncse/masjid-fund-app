@@ -37,6 +37,7 @@ input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(15,95,9
 .seg button.on{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 4px 12px rgba(15,95,92,.3)}
 .go{width:100%;height:56px;border:0;border-radius:15px;background:linear-gradient(135deg,#17837d,#0f5f5c);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 20px rgba(15,95,92,.32);margin-top:4px}
 .go:active{transform:scale(.985)}.go:disabled{opacity:.55;box-shadow:none}
+.rcp{margin-top:8px;display:flex;align-items:center;gap:12px}.rcp img{height:84px;max-width:140px;object-fit:cover;border-radius:10px;border:1px solid #cfe1de}.rcp button{height:38px;padding:0 12px;font-size:14px}.rimg{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#eef4f3;display:block;margin:6px 0 4px}.hi.ex{cursor:pointer}.pc{font-size:13px;margin-left:6px}
 .btn2{height:48px;padding:0 16px;border:1.5px solid var(--p);background:#fff;color:var(--p);border-radius:13px;font-size:15.5px;font-weight:700}
 .btn2.dg{border-color:#e3a39b;color:var(--er)}
 .card>.btn2,.fl .btn2{width:100%}.fl{display:flex;flex-direction:column;gap:10px}
@@ -235,9 +236,9 @@ function done(o){
   $('#body').innerHTML=`<div class="done"><div class="ck">${CHECK}</div><h2>${esc(o.title)}</h2><div class="sm">${esc(o.meta||'')}</div>
   <div class="card rc">${o.rows.map((r,i)=>`<div class="rw ${i==o.big?'big':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
   ${o.info?`<div class="info">${esc(o.info)}</div>`:''}
-  <div class="fl"><button class="go" id="sh">Messenger-এ পাঠান</button><div class="two"><button class="btn2" id="cp">কপি করুন</button><button class="btn2 dg" id="un">↩ Undo</button></div><button class="lnk" id="nw">+ নতুন এন্ট্রি</button></div></div>`;
+  <div class="fl"><button class="go" id="sh">Messenger-এ পাঠান${o.file?' (রশিদের ছবিসহ)':''}</button><div class="two"><button class="btn2" id="cp">কপি করুন</button><button class="btn2 dg" id="un">↩ Undo</button></div><button class="lnk" id="nw">+ নতুন এন্ট্রি</button></div></div>`;
   window.scrollTo(0,0);
-  $('#sh').onclick=()=>share(o.msg);$('#cp').onclick=()=>navigator.clipboard.writeText(o.msg).then(()=>toast('কপি হয়েছে'));$('#un').onclick=undo;$('#nw').onclick=render;
+  $('#sh').onclick=()=>share(o.msg,o.file);$('#cp').onclick=()=>navigator.clipboard.writeText(o.msg).then(()=>toast('কপি হয়েছে'));$('#un').onclick=undo;$('#nw').onclick=render;
 }
 async function savePay(force){
   if(offToast())return;
@@ -257,7 +258,41 @@ async function savePay(force){
       info:`মাস যোগ হয়েছেঃ ${bn(r.months)} · অনাদায়ী এখনঃ ${bn(r.summary.unpaidMonths)} মাস (${fm(r.summary.unpaidAmount)} টাকা)`,msg});
   }catch(e){if($('#res'))$('#res').innerHTML=`<div class="card err">${esc(netErr(e))}</div>`;if($('#save'))$('#save').disabled=false}
 }
-function share(msg){if(navigator.share)navigator.share({text:msg}).catch(()=>{});else navigator.clipboard.writeText(msg).then(()=>toast('কপি হয়েছে, Messenger-এ পেস্ট করুন'))}
+function share(msg,file){
+  try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({text:msg||'',files:[file]}).catch(()=>{});return}}catch(e){}
+  if(navigator.share)navigator.share({text:msg||''}).catch(()=>{});else if(msg)navigator.clipboard.writeText(msg).then(()=>toast('কপি হয়েছে, Messenger-এ পেস্ট করুন'))}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('ছবিটি পড়া যায়নি, অন্য ছবি বাছুন'));i.src=url});
+    const sc=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));
+    if(!blob)throw new Error('ছবিটি ছোট করা যায়নি');
+    const data=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+    return{data,mime:'image/jpeg',blob,file:new File([blob],'roshid-'+Date.now()+'.jpg',{type:'image/jpeg'}),url:URL.createObjectURL(blob)};
+  }finally{URL.revokeObjectURL(url)}
+}
+function pickImg(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>res(i.files&&i.files[0]||null);i.click()})}
+function b64file(d){const b=atob(d.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],d.name||'roshid.jpg',{type:d.mime||'image/jpeg'})}
+async function receiptSheet(id,has,title){
+  const ov=$('#ov'),close=()=>{ov.classList.remove('on');ov.innerHTML=''};
+  ov.onclick=e=>{if(e.target===ov)close()};ov.classList.add('on');
+  const add=async()=>{const f=await pickImg();if(!f)return;
+    ov.innerHTML=`<div class="sheet"><h3>${esc(title)}</h3><p>ছবি যোগ হচ্ছে…</p></div>`;
+    try{const r=await shrink(f);const j=await call({action:'attachReceipt',expenseId:id,receipt:{data:r.data,mime:r.mime}});if(!j.ok)throw new Error(j.error);
+      toast('রশিদ যোগ হয়েছে');close();S.rep=null;L.set('c_rep','');repUI(true)}catch(e){toast(netErr(e));close()}};
+  if(!has){
+    ov.innerHTML=`<div class="sheet"><h3>${esc(title)}</h3><p>এই খরচে এখনো রশিদের ছবি নেই।</p><div class="two"><button class="btn2" id="rcx">বন্ধ</button><button class="ok2" id="rad">রশিদ যোগ করুন</button></div></div>`;
+    $('#rcx').onclick=close;$('#rad').onclick=add;return}
+  ov.innerHTML=`<div class="sheet"><h3>${esc(title)}</h3><p>রশিদ আনা হচ্ছে…</p></div>`;
+  try{
+    const j=await call({action:'getReceipt',expenseId:id});if(!j.ok)throw new Error(j.error);
+    const d=j.data,f=b64file(d);
+    ov.innerHTML=`<div class="sheet"><h3>${esc(title)}</h3><img class="rimg" alt="রশিদ" src="data:${d.mime};base64,${d.data}"><div class="two"><button class="btn2" id="rcx">বন্ধ</button><button class="ok2" id="rsh">Messenger-এ পাঠান</button></div><button class="lnk" id="rad" style="margin-top:10px;width:100%">নতুন রশিদ যোগ করুন</button></div>`;
+    $('#rcx').onclick=close;$('#rsh').onclick=()=>share('',f);$('#rad').onclick=add;
+  }catch(e){toast(netErr(e));close()}
+}
 async function undo(){
   if(!await ask({title:'শেষ এন্ট্রি বাতিল করবেন?',text:'এই এন্ট্রি Sheet থেকে বাতিল হয়ে যাবে।',ok:'হ্যাঁ, বাতিল করুন',danger:true}))return;
   try{const j=await call({action:'undo'});if(!j.ok)throw new Error(j.error);toast('বাতিল হয়েছেঃ '+j.data.undone.name+' '+j.data.undone.amount);try{await load()}catch(e){}render()}catch(e){toast(e.message)}}
@@ -267,13 +302,16 @@ function expUI(){
   $('#body').innerHTML=`<h2 class="t">খরচ</h2><div class="card"><div class="f"><label id="ecl">খরচের ধরন</label><div class="eo" role="radiogroup" aria-labelledby="ecl">${T.map((c,i)=>`<button type="button" role="radio" aria-checked="false" data-c="${i}">${esc(c.name)}</button>`).join('')}</div></div>
   <div class="f" id="eof" style="display:none"><label for="ep">বিবরণ লিখুন</label><input id="ep" placeholder="কীসের খরচ লিখুন" autocomplete="off"></div>
   <div class="f"><label>খরচের পরিমাণ</label><div class="amt"><b>৳</b><input id="eamt" type="number" inputmode="numeric" placeholder="০"></div></div>
-  <div class="f"><label>তারিখ</label><input id="edate" type="date" value="${today()}"><div class="dcap" id="decap"></div></div></div>
+  <div class="f"><label>তারিখ</label><input id="edate" type="date" value="${today()}"><div class="dcap" id="decap"></div></div>
+  <div class="f"><label>রশিদের ছবি (ঐচ্ছিক)</label><button type="button" class="btn2" id="epick" style="width:100%">📷 ছবি তুলুন / গ্যালারি থেকে বাছুন</button><div id="eprev"></div></div></div>
   <button class="go" id="esave">খরচ সংরক্ষণ</button><div id="res" style="margin-top:12px"></div>`;
   {const dc=()=>{$('#decap').textContent=dlong($('#edate').value)};$('#edate').oninput=$('#edate').onchange=dc;dc()}
   document.querySelectorAll('.eo button').forEach(b=>b.onclick=()=>{ec=Number(b.dataset.c);document.querySelectorAll('.eo button').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
     const ask=T[ec].ask;$('#eof').style.display=ask?'':'none';if(ask)$('#ep').focus();
     const ea=$('#eamt');if(T[ec].amount>0){if(!ea.value||auto){ea.value=T[ec].amount;auto=true}}else if(auto){ea.value='';auto=false}});
   $('#eamt').addEventListener('input',()=>{auto=false});
+  let rc=null;const drawRc=()=>{$('#eprev').innerHTML=rc?`<div class="rcp"><img src="${rc.url}" alt="রশিদ"><button type="button" class="btn2" id="erm">সরান</button></div>`:'';$('#epick').textContent=rc?'📷 অন্য ছবি বাছুন':'📷 ছবি তুলুন / গ্যালারি থেকে বাছুন';if(rc)$('#erm').onclick=()=>{rc=null;drawRc()}};
+  $('#epick').onclick=async()=>{const f=await pickImg();if(!f)return;$('#epick').disabled=true;try{rc=await shrink(f);drawRc()}catch(e){toast(e.message||'ছবি নেওয়া যায়নি')}$('#epick').disabled=false};
   $('#esave').onclick=async()=>{const a=Number($('#eamt').value),dt=$('#edate').value,p=ec<0?'':T[ec].ask?$('#ep').value.trim():T[ec].name;
     if(ec<0){toast('খরচের ধরন বাছুন');return}
     if(!(a>0)){toast('খরচের পরিমাণ দিন');return}
@@ -281,12 +319,12 @@ function expUI(){
     if(offToast())return;
     const ld=t=>{const x=new Date(t);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
     if((S.recent||[]).some(r=>r.type!='payment'&&r.status!='undone'&&r.name==p&&Number(r.amount)==a&&ld(r.time)==today())&&!await ask({title:'আবার একই খরচ?',text:'একই বিবরণ ও একই টাকার খরচ আজ আগেই যোগ হয়েছে। তবুও যোগ করবেন?',ok:'হ্যাঁ, যোগ করুন'}))return;
-    if(!await ask({title:'খরচ নিশ্চিত করুন',rows:[['পরিমাণ','৳ '+fm(a)],['বিবরণ',p],['তারিখ',bn(dmy(dt))]],ok:'সংরক্ষণ করুন'}))return;
+    if(!await ask({title:'খরচ নিশ্চিত করুন',rows:[['পরিমাণ','৳ '+fm(a)],['বিবরণ',p],['তারিখ',bn(dmy(dt))]].concat(rc?[['রশিদ','ছবি সংযুক্ত']]:[]),ok:'সংরক্ষণ করুন'}))return;
     $('#esave').disabled=true;
-    try{const j=await call({action:'expense',amount:a,purpose:p,date:dt});if(!j.ok)throw new Error(j.error);
+    try{const j=await call({action:'expense',amount:a,purpose:p,date:dt,receipt:rc?{data:rc.data,mime:rc.mime}:undefined});if(!j.ok)throw new Error(j.error);
       const msg=`খরচঃ ${bn(a)} টাকা\nবিবরণঃ ${p}\nতারিখঃ ${bn(dmy(dt))}`;
       try{await load()}catch(e){}
-      done({title:'খরচ সংরক্ষিত',meta:'Sheet-এ যোগ হয়েছে',big:0,rows:[['পরিমাণ','৳ '+fm(a)],['বিবরণ',p],['তারিখ',bn(dmy(dt))]],msg});
+      done({title:'খরচ সংরক্ষিত',meta:'Sheet-এ যোগ হয়েছে',big:0,rows:[['পরিমাণ','৳ '+fm(a)],['বিবরণ',p],['তারিখ',bn(dmy(dt))]].concat(j.data.receipt?[['রশিদ','সংরক্ষিত ✓']]:[]),info:j.data.receiptError?'⚠ খরচ সংরক্ষিত হয়েছে, কিন্তু রশিদের ছবি Drive-এ রাখা যায়নি ('+j.data.receiptError+')। রিপোর্ট → খরচ থেকে পরে ছবি যোগ করুন।':'',msg,file:rc&&j.data.receipt?rc.file:null});
     }catch(e){if($('#res'))$('#res').innerHTML=`<div class="card err">${esc(netErr(e))}</div>`;if($('#esave'))$('#esave').disabled=false}};
 }
 const BNM=['জানুয়ারী','ফেব্রুয়ারী','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
@@ -344,11 +382,12 @@ function repDraw(){
     h=`<div class="stats"><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div><div class="stat"><span>অনাদায়ী দাতা</span><b>${bn(L2.length)} জন</b></div></div>`+(L2.length?`<div class="card" style="padding:4px 16px 8px">${L2.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>${d.monthly>0?bn(d.unpaid)+' মাস × ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)+' (অর্থবছর হিসাবে)'}</span></div><div class="ha due"><em>৳${fm(d.due)}</em></div></div>`).join('')}</div>`:'<div class="card empty">কারও অনাদায়ী নেই 🎉</div>');
   }else{
     let last='';const by={};R.expenses.forEach(e=>{(by[e.tab]=by[e.tab]||{m:e.m,y:e.y,t:0,l:[]});by[e.tab].t+=e.amount;by[e.tab].l.push(e)});
-    h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
+    h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x ex" data-id="${e.id}" data-r="${e.receipt?1:0}" data-t="${esc(e.purpose)}"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}${e.receipt?'<span class="pc" title="রশিদ আছে">📎</span>':''}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
   }
   $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['mem','সদস্য'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
   document.querySelectorAll('.chips button[data-v]').forEach(b=>b.onclick=()=>{S.rv=b.dataset.v;repDraw()});
   $('#rf').onclick=()=>repUI(true);
+  document.querySelectorAll('.hi.ex').forEach(r=>r.onclick=()=>receiptSheet(Number(r.dataset.id),r.dataset.r=='1',r.dataset.t));
   if(v=='mem'){memDraw();$('#mq').oninput=e=>{S.mq=e.target.value;memDraw()};document.querySelectorAll('#mf button').forEach(b=>b.onclick=()=>{S.mf=b.dataset.f;repDraw()});document.querySelectorAll('#ms button').forEach(b=>b.onclick=()=>{S.ms=b.dataset.s;repDraw()})}
 }
 function memDraw(){
