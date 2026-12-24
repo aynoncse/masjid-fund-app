@@ -69,7 +69,7 @@ input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(15,95,9
 .ldg{text-align:center;color:var(--mut)}
 #ov{position:fixed;inset:0;background:rgba(8,40,38,.52);display:none;align-items:flex-end;justify-content:center;z-index:50;animation:fd .15s}
 #ov.on{display:flex}@keyframes fd{from{opacity:0}}
-.sheet{background:var(--cd);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 18px max(18px,env(safe-area-inset-bottom));animation:up .22s ease-out}
+.sheet.na{animation:none}.sheet{background:var(--cd);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 18px max(18px,env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(60px);opacity:.4}}
 @media(min-width:700px){#ov{align-items:center}.sheet{border-radius:24px}}
 .sheet h3{margin:0 0 12px;font-size:20px;color:var(--pd)}.sheet .rw{padding:8px 0}.sheet p{margin:0 0 6px;white-space:pre-wrap}
@@ -846,10 +846,10 @@ function expSpec(i){
 function exportSheet(v,p0,cs){
   if(v=='sum')v='fin';
   const ov=$('#ov'),close=()=>{ov.classList.remove('on');ov.innerHTML=''};ov.onclick=e=>{if(e.target===ov)close()};ov.classList.add('on');
-  const nm0={sum:'report',mon:'monthly',yr:'yearly',exp:'expenses',due:'outstanding',mem:'members',fin:'financial'}[v]||'report';let pt=p0||'sum';
+  const nm0={sum:'report',mon:'monthly',yr:'yearly',exp:'expenses',due:'outstanding',mem:'members',fin:'financial'}[v]||'report';let pt=p0||'sum',dn=0;
   const draw=()=>{const sp=cs?cs.build():repSpec(v,pt),fk=cs?cs.key:v=='mon'&&(pt=='paid'||pt=='un')?pt:'',nm=cs?cs.nm:v=='mon'?{sum:'monthly',paid:'paid-list',un:'unpaid-list'}[pt]:nm0;
-    ov.innerHTML=`<div class="sheet"><h3>রিপোর্ট শেয়ার</h3>${v=='mon'?`<div class="chips" id="xpc">${[['sum','মাসিক সারসংক্ষেপ'],['paid','জমা দিয়েছেন'],['un','অনাদায়ী']].map(c=>`<button data-p="${c[0]}" class="${pt==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>`:''}${fk?`<div class="xfw"><span class="cl">কী কী থাকবে</span><div class="xfl" id="xfc">${XFL[fk].map(f=>`<button data-f="${f[0]}" class="${xfGet(fk)[f[0]]?'on':''}">${f[1]}</button>`).join('')}</div></div>`:''}<p>${esc(sp.title)} · ${esc(sp.sub||'')}</p><div class="two"><button class="ok2" id="xi">ছবি</button><button class="ok2" id="xp">PDF</button></div><button class="lnk" id="xt" style="margin-top:8px;width:100%">লেখা শেয়ার</button><button class="lnk" id="xc" style="margin-top:10px;width:100%">বন্ধ</button></div>`;
-    $('#xc').onclick=close;$('#xi').onclick=()=>{close();doExport(sp,'img',nm)};$('#xp').onclick=()=>{close();doExport(sp,'pdf',nm)};
+    ov.innerHTML=`<div class="sheet${dn?' na':''}"><h3>রিপোর্ট শেয়ার</h3>${v=='mon'?`<div class="chips" id="xpc">${[['sum','মাসিক সারসংক্ষেপ'],['paid','জমা দিয়েছেন'],['un','অনাদায়ী']].map(c=>`<button data-p="${c[0]}" class="${pt==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>`:''}${fk?`<div class="xfw"><span class="cl">কী কী থাকবে</span><div class="xfl" id="xfc">${XFL[fk].map(f=>`<button data-f="${f[0]}" class="${xfGet(fk)[f[0]]?'on':''}">${f[1]}</button>`).join('')}</div></div>`:''}<p>${esc(sp.title)} · ${esc(sp.sub||'')}</p><div class="two"><button class="ok2" id="xi">ছবি</button><button class="ok2" id="xp">PDF</button></div><button class="lnk" id="xt" style="margin-top:8px;width:100%">লেখা শেয়ার</button><button class="lnk" id="xc" style="margin-top:10px;width:100%">বন্ধ</button></div>`;
+    dn=1;$('#xc').onclick=close;$('#xi').onclick=()=>{close();doExport(sp,'img',nm)};$('#xp').onclick=()=>{close();doExport(sp,'pdf',nm)};
     if(v=='mon')document.querySelectorAll('#xpc button').forEach(b=>b.onclick=()=>{pt=b.dataset.p;draw()});
     document.querySelectorAll('#xfc button').forEach(b=>b.onclick=()=>{xfSet(fk,b.dataset.f,!xfGet(fk)[b.dataset.f]);draw()});
     $('#xt').onclick=()=>{const t=v=='mon'&&!cs?monText(pt):specText(sp);close();if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>toast('কপি হয়েছে'))}};
