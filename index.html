@@ -263,8 +263,29 @@ async function savePay(force){
       info:`মাস যোগ হয়েছেঃ ${bn(r.months)} · অনাদায়ী এখনঃ ${bn(r.summary.unpaidMonths)} মাস (${fm(r.summary.unpaidAmount)} টাকা)`,msg});
   }catch(e){if($('#res'))$('#res').innerHTML=`<div class="card err">${esc(netErr(e))}</div>`;if($('#save'))$('#save').disabled=false}
 }
-function share(msg,file){
-  try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({text:msg||'',files:[file]}).catch(()=>{});return}}catch(e){}
+async function withText(msg,file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const W=img.naturalWidth,fs=Math.max(22,Math.round(W/26)),lh=Math.round(fs*1.55),pad=Math.round(fs*.8);
+    const lines=String(msg).split('\n'),m=document.createElement('canvas').getContext('2d'),F=fs+'px "Noto Sans Bengali","Hind Siliguri",sans-serif';
+    m.font=F;const out=[];
+    for(const l of lines){let cur='';for(const ch of l){if(m.measureText(cur+ch).width>W-pad*2&&cur){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}
+    const hh=pad*2+out.length*lh,c=document.createElement('canvas');c.width=W;c.height=hh+img.naturalHeight;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.fillStyle='#0f4f4c';x.fillRect(0,0,W,hh);x.fillStyle='#fff';x.font=F;x.textBaseline='top';
+    out.forEach((t,i)=>x.fillText(t,pad,pad+i*lh));x.drawImage(img,0,hh);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    return new File([b],'khoroch-roshid.jpg',{type:'image/jpeg'});
+  }catch(e){return file}finally{URL.revokeObjectURL(url)}
+}
+async function share(msg,file){
+  if(msg&&navigator.clipboard)try{await navigator.clipboard.writeText(msg)}catch(e){}
+  try{
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      const f=msg?await withText(msg,file):file;
+      navigator.share({text:msg||'',files:[f]}).catch(()=>{});toast('বিবরণ ছবির উপরেই আছে (কপিও হয়েছে)');return}
+  }catch(e){}
   if(navigator.share)navigator.share({text:msg||''}).catch(()=>{});else if(msg)navigator.clipboard.writeText(msg).then(()=>toast('কপি হয়েছে, Messenger-এ পেস্ট করুন'))}
 async function shrink(file){
   const url=URL.createObjectURL(file);
@@ -280,7 +301,7 @@ async function shrink(file){
 }
 function pickImg(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>res(i.files&&i.files[0]||null);i.click()})}
 function b64file(d){const b=atob(d.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],d.name||'roshid.jpg',{type:d.mime||'image/jpeg'})}
-async function receiptSheet(id,has,title){
+async function receiptSheet(id,has,title,msg){
   const ov=$('#ov'),close=()=>{ov.classList.remove('on');ov.innerHTML=''};
   ov.onclick=e=>{if(e.target===ov)close()};ov.classList.add('on');
   const add=async()=>{const f=await pickImg();if(!f)return;
@@ -295,7 +316,7 @@ async function receiptSheet(id,has,title){
     const j=await call({action:'getReceipt',expenseId:id});if(!j.ok)throw new Error(j.error);
     const d=j.data,f=b64file(d);
     ov.innerHTML=`<div class="sheet"><h3>${esc(title)}</h3><img class="rimg" alt="রশিদ" src="data:${d.mime};base64,${d.data}"><div class="two"><button class="btn2" id="rcx">বন্ধ</button><button class="ok2" id="rsh">Messenger-এ পাঠান</button></div><button class="lnk" id="rad" style="margin-top:10px;width:100%">নতুন রশিদ যোগ করুন</button></div>`;
-    $('#rcx').onclick=close;$('#rsh').onclick=()=>share('',f);$('#rad').onclick=add;
+    $('#rcx').onclick=close;$('#rsh').onclick=()=>share(msg||'',f);$('#rad').onclick=add;
   }catch(e){toast(netErr(e));close()}
 }
 async function undo(){
@@ -387,12 +408,12 @@ function repDraw(){
     h=`<div class="stats"><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div><div class="stat"><span>অনাদায়ী দাতা</span><b>${bn(L2.length)} জন</b></div></div>`+(L2.length?`<div class="card" style="padding:4px 16px 8px">${L2.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>${d.monthly>0?bn(d.unpaid)+' মাস × ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)+' (অর্থবছর হিসাবে)'}</span></div><div class="ha due"><em>৳${fm(d.due)}</em></div></div>`).join('')}</div>`:'<div class="card empty">কারও অনাদায়ী নেই 🎉</div>');
   }else{
     let last='';const by={};R.expenses.forEach(e=>{(by[e.tab]=by[e.tab]||{m:e.m,y:e.y,t:0,l:[]});by[e.tab].t+=e.amount;by[e.tab].l.push(e)});
-    h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div><div class="dcap" style="margin:0 0 8px">কোনো খরচে ট্যাপ করে রশিদের ছবি দেখুন বা যোগ করুন (📎 = রশিদ আছে)</div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x ex" data-id="${e.id}" data-r="${e.receipt?1:0}" data-t="${esc(e.purpose)}"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}${e.receipt?'<span class="pc" title="রশিদ আছে">📎</span>':'<span class="pc add" title="রশিদ যোগ করুন">＋📎</span>'}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
+    h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div><div class="dcap" style="margin:0 0 8px">কোনো খরচে ট্যাপ করে রশিদের ছবি দেখুন বা যোগ করুন (📎 = রশিদ আছে)</div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x ex" data-id="${e.id}" data-r="${e.receipt?1:0}" data-t="${esc(e.purpose)}" data-m="${esc(`খরচঃ ${bn(e.amount)} টাকা\nবিবরণঃ ${e.purpose}\nতারিখঃ ${bn(dmy(e.date))}`)}"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}${e.receipt?'<span class="pc" title="রশিদ আছে">📎</span>':'<span class="pc add" title="রশিদ যোগ করুন">＋📎</span>'}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
   }
   $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['mem','সদস্য'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
   document.querySelectorAll('.chips button[data-v]').forEach(b=>b.onclick=()=>{S.rv=b.dataset.v;repDraw()});
   $('#rf').onclick=()=>repUI(true);
-  document.querySelectorAll('.hi.ex').forEach(r=>r.onclick=()=>receiptSheet(Number(r.dataset.id),r.dataset.r=='1',r.dataset.t));
+  document.querySelectorAll('.hi.ex').forEach(r=>r.onclick=()=>receiptSheet(Number(r.dataset.id),r.dataset.r=='1',r.dataset.t,r.dataset.m));
   if(v=='mem'){memDraw();$('#mq').oninput=e=>{S.mq=e.target.value;memDraw()};document.querySelectorAll('#mf button').forEach(b=>b.onclick=()=>{S.mf=b.dataset.f;repDraw()});document.querySelectorAll('#ms button').forEach(b=>b.onclick=()=>{S.ms=b.dataset.s;repDraw()})}
 }
 function memDraw(){
