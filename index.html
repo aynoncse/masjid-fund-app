@@ -621,7 +621,7 @@ function monHtml(){
   ${sec('জমা দিয়েছেন',bn(D.paid.length)+' জন · ৳'+fm(D.pt),D.paid.map(pr).join(''),'এ মাসে কোনো জমা নেই')}
   ${sec('এ মাসের অনাদায়ী',bn(D.un.length)+' জন',D.un.map(ur).join(''),'সবার জমা সম্পূর্ণ 🎉')}
   ${sec('খরচ',bn(D.ex.length)+' টি · ৳'+fm(D.ex.reduce((a,e)=>a+e.amount,0)),D.ex.map(xr).join(''),'এ মাসে কোনো খরচ নেই')}
-  <div class="sm" style="margin:10px 4px">জমা অংশে ভাঙতি (১০–৪০ টাকা) ধরা আছে। অনাদায়ী = এখনো যে মাসের অনুদান পূর্ণ হয়নি।</div>`}
+  <div class="sm" style="margin:10px 4px">অনাদায়ী = এখনো যে মাসের অনুদান পূর্ণ হয়নি।</div>`}
 function yrHtml(){
   const R=S.rep,Y=yrData(),cell=(d,c)=>c.i<0?'<td class="yn">·</td>':d.st[c.i]=='P'?'<td class="yp">✓</td>':d.st[c.i]=='U'?'<td class="yu">×</td>':'<td class="yn">–</td>';
   return `<div class="chips sc" id="fyc">${Y.fys.map(y=>`<button data-fy="${y}" class="${y==Y.fy?'on':''}">${fyLab(y)}</button>`).join('')}</div>
@@ -747,7 +747,7 @@ function repDraw(){
     <div class="ins"><div><span>${PF?'এ সময়ের জমা':'এ বছর জমা'}</span><b>৳${fm(PF?tc:yc)}</b></div><div><span>গড় মাসিক জমা</span><b>৳${fm(avg)}</b></div><div><span>সেরা মাস</span><b>${best.collected?esc(BNM[best.m]):'—'}</b></div></div>
     <div class="rch"><h4>শেষ ${bn(l12.length)} মাস<i>পাশে সরিয়ে দেখুন →</i></h4><div class="cxs">${l12.map(m=>`<div class="cx"><em>${m.collected?fk(m.collected):'·'}</em><div class="bp"><i class="g" style="height:${Math.round(m.collected/mx*100)}%"></i><i class="o" style="height:${Math.round(m.expense/mx*100)}%"></i></div><span>${BNM[m.m]}</span></div>`).join('')}</div><div class="lgd2"><span><i style="background:#1f7a4d"></i>জমা</span><span><i style="background:#e0a33b"></i>খরচ</span></div></div>
     ${Object.keys(yrs).sort((a,b)=>b-a).map(y=>`<div class="yh"><b>${bn(y)}</b><span>জমা ৳${fm(yrs[y].c)} · খরচ ৳${fm(yrs[y].e)}</span></div><div class="card" style="padding:2px 16px">${yrs[y].l.map(m=>`<div class="mrow"><b>${esc(BNM[m.m])}</b><div class="mb"><i style="width:${Math.round(m.collected/mc*100)}%"></i></div><div class="mv"><span class="g">৳${fm(m.collected)}</span><span class="o">${m.expense?'খরচ ৳'+fm(m.expense):'খরচ নেই'}</span></div></div>`).join('')}</div>`).join('')}
-    ${catCard(R.expenses.filter(e=>inP(e.m,e.y)))}<div class="sm" style="margin:10px 4px">জমার হিসাবে ভাঙতি (১০–৪০ টাকা) ধরা আছে।</div>`;
+    ${catCard(R.expenses.filter(e=>inP(e.m,e.y)))}`;
   }else if(v=='mon'){
     h=monHtml();
   }else if(v=='yr'){
