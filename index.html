@@ -283,8 +283,8 @@ async function share(msg,file){
   if(msg&&navigator.clipboard)try{await navigator.clipboard.writeText(msg)}catch(e){}
   try{
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-      const f=msg?await withText(msg,file):file;
-      navigator.share({text:msg||'',files:[f]}).catch(()=>{});toast('বিবরণ ছবির উপরেই আছে (কপিও হয়েছে)');return}
+      const f=file;
+      navigator.share({text:msg||'',files:[f]}).catch(()=>{});toast('বিবরণ কপি হয়েছে — Messenger-এ ছবির ক্যাপশনে পেস্ট করুন');return}
   }catch(e){}
   if(navigator.share)navigator.share({text:msg||''}).catch(()=>{});else if(msg)navigator.clipboard.writeText(msg).then(()=>toast('কপি হয়েছে, Messenger-এ পেস্ট করুন'))}
 async function shrink(file){
