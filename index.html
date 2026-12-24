@@ -37,7 +37,7 @@ input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(15,95,9
 .seg button.on{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 4px 12px rgba(15,95,92,.3)}
 .go{width:100%;height:56px;border:0;border-radius:15px;background:linear-gradient(135deg,#17837d,#0f5f5c);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 20px rgba(15,95,92,.32);margin-top:4px}
 .go:active{transform:scale(.985)}.go:disabled{opacity:.55;box-shadow:none}
-.rcp{margin-top:8px;display:flex;align-items:center;gap:12px}.rcp img{height:84px;max-width:140px;object-fit:cover;border-radius:10px;border:1px solid #cfe1de}.rcp button{height:38px;padding:0 12px;font-size:14px}.rimg{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#eef4f3;display:block;margin:6px 0 4px}.hi.ex{cursor:pointer}.pc{font-size:13px;margin-left:6px}
+.rcp{margin-top:8px;display:flex;align-items:center;gap:12px}.rcp img{height:84px;max-width:140px;object-fit:cover;border-radius:10px;border:1px solid #cfe1de}.rcp button{height:38px;padding:0 12px;font-size:14px}.rimg{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#eef4f3;display:block;margin:6px 0 4px}.hi.ex{cursor:pointer}.pc{font-size:13px;margin-left:6px}.pc.add{opacity:.45;font-size:12px}
 .btn2{height:48px;padding:0 16px;border:1.5px solid var(--p);background:#fff;color:var(--p);border-radius:13px;font-size:15.5px;font-weight:700}
 .btn2.dg{border-color:#e3a39b;color:var(--er)}
 .card>.btn2,.fl .btn2{width:100%}.fl{display:flex;flex-direction:column;gap:10px}
@@ -236,9 +236,14 @@ function done(o){
   $('#body').innerHTML=`<div class="done"><div class="ck">${CHECK}</div><h2>${esc(o.title)}</h2><div class="sm">${esc(o.meta||'')}</div>
   <div class="card rc">${o.rows.map((r,i)=>`<div class="rw ${i==o.big?'big':''}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
   ${o.info?`<div class="info">${esc(o.info)}</div>`:''}
-  <div class="fl"><button class="go" id="sh">Messenger-এ পাঠান${o.file?' (রশিদের ছবিসহ)':''}</button><div class="two"><button class="btn2" id="cp">কপি করুন</button><button class="btn2 dg" id="un">↩ Undo</button></div><button class="lnk" id="nw">+ নতুন এন্ট্রি</button></div></div>`;
+  <div class="fl">${o.addRcp?'<button class="btn2" id="ar" style="width:100%;margin-bottom:10px">📎 রশিদের ছবি যোগ করুন</button>':''}<button class="go" id="sh">Messenger-এ পাঠান${o.file?' (রশিদের ছবিসহ)':''}</button><div class="two"><button class="btn2" id="cp">কপি করুন</button><button class="btn2 dg" id="un">↩ Undo</button></div><button class="lnk" id="nw">+ নতুন এন্ট্রি</button></div></div>`;
   window.scrollTo(0,0);
-  $('#sh').onclick=()=>share(o.msg,o.file);$('#cp').onclick=()=>navigator.clipboard.writeText(o.msg).then(()=>toast('কপি হয়েছে'));$('#un').onclick=undo;$('#nw').onclick=render;
+  $('#sh').onclick=()=>share(o.msg,o.file);
+  if(o.addRcp)$('#ar').onclick=async()=>{const f=await pickImg();if(!f)return;const b=$('#ar');b.disabled=true;b.textContent='ছবি যোগ হচ্ছে…';
+    try{const r=await shrink(f);const j=await call({action:'attachReceipt',expenseId:o.addRcp,receipt:{data:r.data,mime:r.mime}});if(!j.ok)throw new Error(j.error);
+      o.file=r.file;S.rep=null;L.set('c_rep','');b.remove();$('#sh').textContent='Messenger-এ পাঠান (রশিদের ছবিসহ)';
+      const rw=document.createElement('div');rw.className='rw';rw.innerHTML='<span>রশিদ</span><b>সংরক্ষিত ✓</b>';document.querySelector('.card.rc').appendChild(rw);toast('রশিদ যোগ হয়েছে')}
+    catch(e){toast(netErr(e));b.disabled=false;b.textContent='📎 রশিদের ছবি যোগ করুন'}};$('#cp').onclick=()=>navigator.clipboard.writeText(o.msg).then(()=>toast('কপি হয়েছে'));$('#un').onclick=undo;$('#nw').onclick=render;
 }
 async function savePay(force){
   if(offToast())return;
@@ -303,7 +308,7 @@ function expUI(){
   <div class="f" id="eof" style="display:none"><label for="ep">বিবরণ লিখুন</label><input id="ep" placeholder="কীসের খরচ লিখুন" autocomplete="off"></div>
   <div class="f"><label>খরচের পরিমাণ</label><div class="amt"><b>৳</b><input id="eamt" type="number" inputmode="numeric" placeholder="০"></div></div>
   <div class="f"><label>তারিখ</label><input id="edate" type="date" value="${today()}"><div class="dcap" id="decap"></div></div>
-  <div class="f"><label>রশিদের ছবি (ঐচ্ছিক)</label><button type="button" class="btn2" id="epick" style="width:100%">📷 ছবি তুলুন / গ্যালারি থেকে বাছুন</button><div id="eprev"></div></div></div>
+  <div class="f"><label>রশিদ আপলোড (ঐচ্ছিক)</label><button type="button" class="btn2" id="epick" style="width:100%">📷 ছবি তুলুন / গ্যালারি থেকে বাছুন</button><div id="eprev"></div><div class="dcap">যেকোনো খরচের সাথে দেওয়া যাবে। এখন না দিলে সংরক্ষণের পর বা পরে রিপোর্ট → খরচ থেকেও যোগ করা যাবে।</div></div></div>
   <button class="go" id="esave">খরচ সংরক্ষণ</button><div id="res" style="margin-top:12px"></div>`;
   {const dc=()=>{$('#decap').textContent=dlong($('#edate').value)};$('#edate').oninput=$('#edate').onchange=dc;dc()}
   document.querySelectorAll('.eo button').forEach(b=>b.onclick=()=>{ec=Number(b.dataset.c);document.querySelectorAll('.eo button').forEach(x=>{const on=x==b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
@@ -324,7 +329,7 @@ function expUI(){
     try{const j=await call({action:'expense',amount:a,purpose:p,date:dt,receipt:rc?{data:rc.data,mime:rc.mime}:undefined});if(!j.ok)throw new Error(j.error);
       const msg=`খরচঃ ${bn(a)} টাকা\nবিবরণঃ ${p}\nতারিখঃ ${bn(dmy(dt))}`;
       try{await load()}catch(e){}
-      done({title:'খরচ সংরক্ষিত',meta:'Sheet-এ যোগ হয়েছে',big:0,rows:[['পরিমাণ','৳ '+fm(a)],['বিবরণ',p],['তারিখ',bn(dmy(dt))]].concat(j.data.receipt?[['রশিদ','সংরক্ষিত ✓']]:[]),info:j.data.receiptError?'⚠ খরচ সংরক্ষিত হয়েছে, কিন্তু রশিদের ছবি Drive-এ রাখা যায়নি ('+j.data.receiptError+')। রিপোর্ট → খরচ থেকে পরে ছবি যোগ করুন।':'',msg,file:rc&&j.data.receipt?rc.file:null});
+      done({title:'খরচ সংরক্ষিত',meta:'Sheet-এ যোগ হয়েছে',big:0,rows:[['পরিমাণ','৳ '+fm(a)],['বিবরণ',p],['তারিখ',bn(dmy(dt))]].concat(j.data.receipt?[['রশিদ','সংরক্ষিত ✓']]:[]),info:j.data.receiptError?'⚠ খরচ সংরক্ষিত হয়েছে, কিন্তু রশিদের ছবি Drive-এ রাখা যায়নি ('+j.data.receiptError+')। রিপোর্ট → খরচ থেকে পরে ছবি যোগ করুন।':'',msg,file:rc&&j.data.receipt?rc.file:null,addRcp:j.data.receipt?0:j.data.id});
     }catch(e){if($('#res'))$('#res').innerHTML=`<div class="card err">${esc(netErr(e))}</div>`;if($('#esave'))$('#esave').disabled=false}};
 }
 const BNM=['জানুয়ারী','ফেব্রুয়ারী','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
@@ -382,7 +387,7 @@ function repDraw(){
     h=`<div class="stats"><div class="stat er"><span>মোট অনাদায়ী</span><b>৳${fm(td)}</b></div><div class="stat"><span>অনাদায়ী দাতা</span><b>${bn(L2.length)} জন</b></div></div>`+(L2.length?`<div class="card" style="padding:4px 16px 8px">${L2.map(d=>`<div class="hi"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>${d.monthly>0?bn(d.unpaid)+' মাস × ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)+' (অর্থবছর হিসাবে)'}</span></div><div class="ha due"><em>৳${fm(d.due)}</em></div></div>`).join('')}</div>`:'<div class="card empty">কারও অনাদায়ী নেই 🎉</div>');
   }else{
     let last='';const by={};R.expenses.forEach(e=>{(by[e.tab]=by[e.tab]||{m:e.m,y:e.y,t:0,l:[]});by[e.tab].t+=e.amount;by[e.tab].l.push(e)});
-    h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x ex" data-id="${e.id}" data-r="${e.receipt?1:0}" data-t="${esc(e.purpose)}"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}${e.receipt?'<span class="pc" title="রশিদ আছে">📎</span>':''}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
+    h=`<div class="stats"><div class="stat"><span>মোট খরচ</span><b>৳${fm(te)}</b></div><div class="stat"><span>এন্ট্রি</span><b>${bn(R.expenses.length)} টি</b></div></div><div class="dcap" style="margin:0 0 8px">কোনো খরচে ট্যাপ করে রশিদের ছবি দেখুন বা যোগ করুন (📎 = রশিদ আছে)</div>`+(R.expenses.length?Object.values(by).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).map(g=>`<div class="dh">${esc(mlab(g.m,g.y))} — মোট ৳${fm(g.t)}</div><div class="card" style="padding:4px 16px 8px">${g.l.map(e=>`<div class="hi x ex" data-id="${e.id}" data-r="${e.receipt?1:0}" data-t="${esc(e.purpose)}"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}${e.receipt?'<span class="pc" title="রশিদ আছে">📎</span>':'<span class="pc add" title="রশিদ যোগ করুন">＋📎</span>'}</b><span>${esc(bn(dmy(e.date)))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`).join('')}</div>`).join(''):'<div class="card empty">এখনো কোনো খরচ নেই</div>');
   }
   $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">রিপোর্ট</h2><button class="btn2 rb" id="rf">রিফ্রেশ</button></div><div class="chips sc">${[['sum','সারসংক্ষেপ'],['mem','সদস্য'],['due','অনাদায়ী'],['exp','খরচ']].map(c=>`<button data-v="${c[0]}" class="${v==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${h}`;
   document.querySelectorAll('.chips button[data-v]').forEach(b=>b.onclick=()=>{S.rv=b.dataset.v;repDraw()});
