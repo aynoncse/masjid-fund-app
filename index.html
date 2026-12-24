@@ -714,11 +714,13 @@ function repSpec(v,pt0){
   const R=S.rep,ds=R.donors,ms=R.months.filter(m=>inP(m.m,m.y)),ex=R.expenses.filter(e=>inP(e.m,e.y)),tc=ms.reduce((a,m)=>a+m.collected,0),te=ms.reduce((a,m)=>a+m.expense,0),pl=perLabel(),rows=[];
   if(v=='mon'){
     const i=monIdx(),D=monData(i),mo=D.mo,r2=[],pt=pt0||'sum',xP=xfGet('paid'),xU=xfGet('un'),ut=D.un.reduce((a,d)=>a+(d.monthly>0?d.monthly:d.yearly),0);
-    const pr=()=>{r2.push({k:'sec',t:'জমা দিয়েছেন ('+bn(D.paid.length)+' জন)'});D.pl.forEach(x=>r2.push({k:'row',c:[{t:bn(x.mid)+'. '+x.name+(xP.father&&x.father?', পিতাঃ '+x.father:''),sub:bn(payDetX(x,xP))||undefined},'৳'+fm(x.amount)]}))};
-    const ur=()=>{r2.push({k:'sec',t:'অনাদায়ী ('+bn(D.un.length)+' জন)'});D.un.forEach(d=>r2.push({k:'row',c:[{t:bn(d.id)+'. '+d.name+(xU.father&&d.father?', পিতাঃ '+d.father:''),sub:xU.rate?(d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)):undefined},'৳'+fm(d.monthly>0?d.monthly:d.yearly)]}))};
+    const cP=[['সদস্য',3.2,'l']];if(xP.father)cP.push(['পিতার নাম',3.2,'l']);if(xP.date)cP.push(['তারিখ',1.8,'l']);if(xP.method)cP.push(['মাধ্যম',1.7,'l']);if(xP.by)cP.push(['গ্রহণকারী',2.2,'l']);cP.push(['টাকা',1.5,'r']);
+    const pr=()=>{r2.push({k:'sec',t:'জমা দিয়েছেন ('+bn(D.paid.length)+' জন)'},{k:'hdr',c:cP.map(c=>c[0])});D.pl.forEach(x=>{const c=[bn(x.mid)+'. '+x.name];if(xP.father)c.push(x.father||'-');if(xP.date)c.push(x.date?bn(dmy(x.date)):'-');if(xP.method)c.push(x.method||'-');if(xP.by)c.push(x.by||'-');c.push('৳'+fm(x.amount));r2.push({k:'row',c})})};
+    const cU=[['সদস্য',3.2,'l']];if(xU.father)cU.push(['পিতার নাম',3.2,'l']);if(xU.rate)cU.push(['হার',1.9,'l']);cU.push(['অনাদায়ী',1.6,'r']);
+    const ur=()=>{r2.push({k:'sec',t:'অনাদায়ী ('+bn(D.un.length)+' জন)'},{k:'hdr',c:cU.map(c=>c[0])});D.un.forEach(d=>{const c=[bn(d.id)+'. '+d.name];if(xU.father)c.push(d.father||'-');if(xU.rate)c.push(d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly));c.push('৳'+fm(d.monthly>0?d.monthly:d.yearly));r2.push({k:'row',c})})};
     const er=()=>{r2.push({k:'sec',t:'খরচ ('+bn(D.ex.length)+' টি)'});D.ex.forEach(e=>r2.push({k:'row',c:[bn(dmy(e.date))+' · '+e.purpose,'৳'+fm(e.amount)]}))};
-    if(pt=='paid'){pr();return{title:'জমা দিয়েছেন',sub:mlab(mo.m,mo.y),kpis:[['মোট জমা','৳'+fm(D.pt)],['জমা দিয়েছেন',bn(D.paid.length)+' জন'],['অনাদায়ী',bn(D.un.length)+' জন']],rows:r2}}
-    if(pt=='un'){ur();return{title:'অনাদায়ী তালিকা',sub:mlab(mo.m,mo.y),kpis:[['অনাদায়ী',bn(D.un.length)+' জন'],['বাকি অনুদান','৳'+fm(ut)],['জমা দিয়েছেন',bn(D.paid.length)+' জন']],rows:r2}}
+    if(pt=='paid'){pr();return{title:'জমা দিয়েছেন',sub:mlab(mo.m,mo.y),kpis:[['মোট জমা','৳'+fm(D.pt)],['জমা দিয়েছেন',bn(D.paid.length)+' জন'],['অনাদায়ী',bn(D.un.length)+' জন']],rows:r2,cols:cP}}
+    if(pt=='un'){ur();return{title:'অনাদায়ী তালিকা',sub:mlab(mo.m,mo.y),kpis:[['অনাদায়ী',bn(D.un.length)+' জন'],['বাকি অনুদান','৳'+fm(ut)],['জমা দিয়েছেন',bn(D.paid.length)+' জন']],rows:r2,cols:cU}}
     r2.push({k:'sec',t:'এক নজরে'},{k:'row',c:['জমা দিয়েছেন',bn(D.paid.length)+' জন']},{k:'row',c:['অনাদায়ী',bn(D.un.length)+' জন']});er();
     return{title:'মাসিক সারসংক্ষেপ',sub:mlab(mo.m,mo.y),kpis:[['ব্যালেন্স','৳'+fm(mo.collected-mo.expense)],['মোট জমা','৳'+fm(mo.collected)],['মোট খরচ','৳'+fm(mo.expense)]],rows:r2}}
   if(v=='fin'){
@@ -753,7 +755,7 @@ function repSpec(v,pt0){
   MS.forEach(d=>rows.push({k:'row',c:[{t:bn(d.id)+'. '+d.name,sub:'পিতাঃ '+(d.father||'-')+' · '+(d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly))+(d.active===false?' · নিষ্ক্রিয়':'')},'৳'+fm(d.paid),d.due>0?{t:'৳'+fm(d.due),c:'#c0392b',b:1}:'-']}));
   return{title:'সদস্য তালিকা',sub:S.ia?'এখনকার অবস্থা (নিষ্ক্রিয় সহ)':'এখনকার অবস্থা',kpis:[['সদস্য',bn(MS.length)+' জন'],['মোট জমা','৳'+fm(MS.reduce((a,d)=>a+d.paid,0))],['মোট অনাদায়ী','৳'+fm(MS.reduce((a,d)=>a+d.due,0))]],rows}}
 function drawSpec(sp,maxH){
-  const W=1080,P=48,F='"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif',T=s=>tr(String(s==null?'':s)),FT=48,H1=250,H2=96;
+  const W=sp.cols&&sp.cols.length>4?1360:1080,P=48,F='"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif',T=s=>tr(String(s==null?'':s)),FT=48,H1=250,H2=96;
   const items=[];
   items.push({h:0,t:'head'});
   items.push({h:170,t:'kpi'});
@@ -782,7 +784,7 @@ function drawSpec(sp,maxH){
       else{const r=it.r,n=r.c.length,hs=it.h==86;if(r.k=='row'){x.fillStyle='#fff';x.fillRect(P,y0,W-2*P,it.h)}else{x.fillStyle='#dfeceb';x.fillRect(P,y0,W-2*P,it.h)}
         x.fillStyle='#e6efed';x.fillRect(P,y0+it.h-2,W-2*P,2);
         const colw=n>=5?170:n>=3?230:n==2?280:0,sm=n>=5;
-        r.c.forEach((cell,i)=>{const o=typeof cell=='object'?cell:{t:cell},txt=T(o.t),fw=(o.b||r.k=='hdr'?'800 ':'600 ')+(r.k=='hdr'?(sm?'21px ':'26px '):(sm?'27px ':'30px '))+F;x.font=fw;x.fillStyle=o.c||(r.k=='hdr'?'#35514c':'#1c2b2a');
+        if(sp.cols&&r.c.length==sp.cols.length){const cw=sp.cols,tot=cw.reduce((a,c)=>a+c[1],0),aw=W-2*P-28;let cx=P+14;r.c.forEach((cell,i)=>{const o=typeof cell=='object'?cell:{t:cell},wi=aw*cw[i][1]/tot,fw=(o.b||r.k=='hdr'?'800 ':'600 ')+(r.k=='hdr'?'22px ':(cw.length>4?'25px ':'28px '))+F;x.font=fw;x.fillStyle=o.c||(r.k=='hdr'?'#35514c':'#1c2b2a');const tx=fit(T(o.t),wi-16,fw);if(cw[i][2]=='r'){x.textAlign='right';x.fillText(tx,cx+wi-10,y0+42);x.textAlign='left'}else x.fillText(tx,cx,y0+42);cx+=wi})}else r.c.forEach((cell,i)=>{const o=typeof cell=='object'?cell:{t:cell},txt=T(o.t),fw=(o.b||r.k=='hdr'?'800 ':'600 ')+(r.k=='hdr'?(sm?'21px ':'26px '):(sm?'27px ':'30px '))+F;x.font=fw;x.fillStyle=o.c||(r.k=='hdr'?'#35514c':'#1c2b2a');
           if(i==0){const used=(n-1)*colw+30;x.textAlign='left';x.fillText(fit(txt,W-2*P-used-26,fw),P+18,y0+(hs?38:42));if(hs&&o.sub){const f2='500 24px '+F;x.font=f2;x.fillStyle='#7b8f8c';x.fillText(fit(T(o.sub),W-2*P-used-26,f2),P+18,y0+70)}}
           else{x.textAlign='right';const rx=W-P-18-(n-1-i)*colw;x.fillText(fit(txt,colw-10,fw),rx,y0+(hs?54:42));x.textAlign='left'}})}});
     x.font='500 22px '+F;x.fillStyle='#7b8f8c';x.textAlign='left';
@@ -827,17 +829,20 @@ const cellT=c=>c&&typeof c=='object'?c.t:c;
 function specText(sp){
   let t='ইয়ুথ ফান্ড · '+sp.title+(sp.sub?' · '+sp.sub:'');
   (sp.kpis||[]).forEach(k=>{t+='\n'+k[0]+': '+k[1]});
-  (sp.rows||[]).forEach(r=>{if(r.k=='sec')t+='\n\n'+r.t;else if(r.k=='row'){const a=r.c[0],rest=r.c.slice(1).map(cellT).filter(x=>x!==''&&x!=null);t+='\n'+cellT(a)+(rest.length?': '+rest.join(' · '):'')+(a&&typeof a=='object'&&a.sub?'\n    '+a.sub:'')}});
+  (sp.rows||[]).forEach(r=>{if(r.k=='sec')t+='\n\n'+r.t;else if(r.k=='row'&&sp.cols)t+='\n'+r.c.map((c,i)=>{const v=cellT(c),h=sp.cols[i]&&sp.cols[i][0];return v===''||v==null||v==='-'?'':i&&h=='পিতার নাম'?'পিতাঃ '+v:i&&(h=='অনাদায়ী মাস'||h=='মোট জমা'||h=='অনাদায়ী')?h+' '+v:i&&h=='গ্রহণকারী'?'গ্রহণ: '+v:v}).filter(Boolean).join(' · ');else if(r.k=='row'){const a=r.c[0],rest=r.c.slice(1).map(cellT).filter(x=>x!==''&&x!=null);t+='\n'+cellT(a)+(rest.length?': '+rest.join(' · '):'')+(a&&typeof a=='object'&&a.sub?'\n    '+a.sub:'')}});
   return t}
 function memSpec(){
-  const L=S.ml||[],f=S.mf||'all',x=xfGet('mem'),fn={all:'সবাই',act:'সক্রিয়',due:'অনাদায়ী',ok:'সব জমা',off:'নিষ্ক্রিয়'}[f],sd=L.reduce((a,d)=>a+(d.active===false?0:d.due),0),rows=[{k:'hdr',c:['সদস্য',x.due?'অনাদায়ী':'অবস্থা']}];
-  L.forEach(d=>{const sb=[x.father?'পিতাঃ '+(d.father||'-'):'',x.rate?(d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)):'',x.unp?'অনাদায়ী মাস '+bn(d.unpaid):'',x.paid?'মোট জমা ৳'+fm(d.paid):'',x.off&&d.active===false?'নিষ্ক্রিয়':''].filter(Boolean).join(' · ');
-    rows.push({k:'row',c:[{t:bn(d.id)+'. '+d.name,sub:sb||undefined},x.due?(d.due>0?{t:'৳'+fm(d.due),c:'#c0392b',b:1}:'-'):(d.due>0?'অনাদায়ী':'সব জমা')]})});
-  return{title:'সদস্য তালিকা',sub:fn+' · '+bn(L.length)+' জন',kpis:[['সদস্য',bn(L.length)+' জন'],['মোট অনাদায়ী','৳'+fm(sd)]],rows}}
+  const L=S.ml||[],f=S.mf||'all',x=xfGet('mem'),fn={all:'সবাই',act:'সক্রিয়',due:'অনাদায়ী',ok:'সব জমা',off:'নিষ্ক্রিয়'}[f],sd=L.reduce((a,d)=>a+(d.active===false?0:d.due),0),cl=[['সদস্য',3.4,'l']];
+  if(x.father)cl.push(['পিতার নাম',3.2,'l']);if(x.rate)cl.push(['হার',1.9,'l']);if(x.unp)cl.push(['অনাদায়ী মাস',1.6,'r']);if(x.paid)cl.push(['মোট জমা',1.7,'r']);if(x.due)cl.push(['অনাদায়ী',1.7,'r']);const sc=!x.due||(x.off&&L.some(d=>d.active===false));if(sc)cl.push(['অবস্থা',1.6,'r']);
+  const rows=[{k:'hdr',c:cl.map(c=>c[0])}];
+  L.forEach(d=>{const c=[bn(d.id)+'. '+d.name];if(x.father)c.push(d.father||'-');if(x.rate)c.push(d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly));if(x.unp)c.push(bn(d.unpaid));if(x.paid)c.push('৳'+fm(d.paid));if(x.due)c.push(d.due>0?{t:'৳'+fm(d.due),c:'#c0392b',b:1}:'-');
+    if(sc){const off=x.off&&d.active===false;c.push(off?'নিষ্ক্রিয়':x.due?'-':(d.due>0?'অনাদায়ী':'সব জমা'))}
+    rows.push({k:'row',c})});
+  return{title:'সদস্য তালিকা',sub:fn+' · '+bn(L.length)+' জন',kpis:[['সদস্য',bn(L.length)+' জন'],['মোট অনাদায়ী','৳'+fm(sd)]],rows,cols:cl}}
 function expSpec(i){
-  const R=S.rep,mo=R.months[i],EX=R.expenses.filter(e=>e.m==mo.m&&e.y==mo.y),tot=EX.reduce((a,e)=>a+e.amount,0),rn=EX.filter(e=>e.receipt).length,rows=[{k:'sec',t:'খরচের তালিকা'}];
-  const x=xfGet('exp');EX.forEach(e=>rows.push({k:'row',c:[(x.date?bn(dmy(e.date))+' · ':'')+e.purpose+(x.rcpt?(e.receipt?' · রশিদ আছে':' · রশিদ নেই'):''),'৳'+fm(e.amount)]}));
-  return{title:'খরচের তালিকা',sub:mlab(mo.m,mo.y),kpis:[['মোট খরচ','৳'+fm(tot)],['এন্ট্রি',bn(EX.length)+' টি'],['রশিদ আছে',bn(rn)+' / '+bn(EX.length)]],rows}}
+  const R=S.rep,mo=R.months[i],EX=R.expenses.filter(e=>e.m==mo.m&&e.y==mo.y),tot=EX.reduce((a,e)=>a+e.amount,0),rn=EX.filter(e=>e.receipt).length,x=xfGet('exp'),cl=[];if(x.date)cl.push(['তারিখ',1.7,'l']);cl.push(['খরচের ধরন',4,'l']);if(x.rcpt)cl.push(['রশিদ',2,'l']);cl.push(['টাকা',1.6,'r']);
+  const rows=[{k:'sec',t:'খরচের তালিকা'},{k:'hdr',c:cl.map(c=>c[0])}];EX.forEach(e=>{const c=[];if(x.date)c.push(bn(dmy(e.date)));c.push(e.purpose);if(x.rcpt)c.push(e.receipt?'রশিদ আছে':'রশিদ নেই');c.push('৳'+fm(e.amount));rows.push({k:'row',c})});
+  return{title:'খরচের তালিকা',sub:mlab(mo.m,mo.y),kpis:[['মোট খরচ','৳'+fm(tot)],['এন্ট্রি',bn(EX.length)+' টি'],['রশিদ আছে',bn(rn)+' / '+bn(EX.length)]],rows,cols:cl}}
 function exportSheet(v,p0,cs){
   if(v=='sum')v='fin';
   const ov=$('#ov'),close=()=>{ov.classList.remove('on');ov.innerHTML=''};ov.onclick=e=>{if(e.target===ov)close()};ov.classList.add('on');
