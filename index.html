@@ -361,8 +361,8 @@ function render(){
   if(t=='home')homeUI();else if(t=='pay')payUI();else if(t=='exp')expUI();else if(t=='rep')repUI();else if(t=='mem')memUI();else if(t=='usr'&&adm)usrUI();else histUI();
 }
 function donorSheet(AD,getCur,onPick){
-  const ov=$('#ov'),vv=window.visualViewport,fit=()=>{if(vv)ov.style.paddingBottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px'};
-  const close=()=>{ov.classList.remove('on');ov.innerHTML='';ov.style.paddingBottom='';if(vv)vv.removeEventListener('resize',fit)};
+  const ov=$('#ov'),vv=window.visualViewport,fit=()=>{if(!vv)return;ov.style.inset='auto';ov.style.left='0';ov.style.width='100%';ov.style.top=vv.offsetTop+'px';ov.style.height=vv.height+'px';const sh=ov.querySelector('.dsh');if(sh)sh.style.height=Math.max(260,Math.min(vv.height-24,660))+'px'};
+  const close=()=>{ov.classList.remove('on');ov.innerHTML='';ov.style.cssText='';if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}};
   ov.onclick=e=>{if(e.target===ov)close()};ov.classList.add('on');
   ov.innerHTML=`<div class="sheet dsh" role="dialog" aria-label="দাতা বাছুন"><div class="grab"></div><h3>দাতা বাছুন</h3><input id="q" placeholder="নাম লিখে খুঁজুন" autocomplete="off"><div class="dls" id="dl"></div></div>`;
   const cur=getCur();
@@ -371,8 +371,8 @@ function donorSheet(AD,getCur,onPick){
     $('#dl').querySelectorAll('.di[data-i]').forEach(e=>e.onclick=()=>{vib(6);onPick(S.donors.find(x=>x.id==e.dataset.i));close()})};
   draw('');$('#q').oninput=e=>draw(e.target.value);
   $('#q').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();const f=$('#dl .di[data-i]');if(f)f.click()}};
-  if(vv){vv.addEventListener('resize',fit);fit()}
-  setTimeout(()=>{const q=$('#q');if(q)q.focus()},200)}
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+  setTimeout(()=>{const q=$('#q');if(q){q.focus({preventScroll:true});fit()}},200)}
 function payUI(){
   $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">অনুদান জমা</h2><div class="rbs"><button class="btn2 rb" id="plgo">তালিকা ↓</button></div></div>
   <div class="card"><div class="f"><label>দাতা</label><button type="button" class="dpk" id="dpk" aria-haspopup="dialog"><span class="dav2" id="dav"></span><span class="dtx"><b id="dnm"></b><small id="dfa"></small></span><em>বদলান ›</em></button><input type="hidden" id="did"></div></div>
