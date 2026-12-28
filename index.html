@@ -1053,9 +1053,6 @@ function account(){
   {const oa=document.createElement('button');oa.className='lnk';oa.id='outall';oa.style.cssText='width:100%;margin:2px 0 12px';oa.textContent='সব ডিভাইস থেকে বের হন';
     oa.onclick=async()=>{const ok=await ask({title:'সব ডিভাইস থেকে বের হবেন?',text:'এই অ্যাকাউন্টে যত ফোনে লগইন আছে সবখান থেকে সাইন-আউট হবে। আবার ঢুকতে Google দিয়ে সাইন-ইন করতে হবে।',ok:'বের হন',danger:true,run:async()=>{const j=await call({action:'logout',all:true});if(!j.ok)throw new Error(j.error)}});if(ok)signOut()};
     $('#app').querySelector('.fl').after(oa)}
-  if(S.pf&&S.pf.length){const sc=x=>bn((x/1000).toFixed(1)),pe=document.createElement('div');pe.className='sm';pe.style.cssText='margin:2px 4px 14px;line-height:1.7;opacity:.8';
-    pe.innerHTML='<b>গতি (সর্বশেষ কল)</b><br>'+S.pf.slice().reverse().map(x=>esc(x.a)+': মোট '+sc(x.rt)+' সে.'+(x.ms?' · সার্ভার '+sc(x.ms.run+x.ms.auth)+' · অপেক্ষা '+sc(x.ms.wait):'')).join('<br>');
-    $('#outall').after(pe)}
   $('#app').querySelector('.fl').before(langBox());
   $('#app').querySelector('.fl').before(themeBox());
 }
