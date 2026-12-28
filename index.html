@@ -313,7 +313,7 @@ async function call(body){
   const r=await fetch(S.api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)});
   const j=await r.json();
   (S.pf=S.pf||[]).push({a:b.action,rt:Math.round(performance.now()-t0),ms:j.ms||null});if(S.pf.length>8)S.pf.shift();
-  if(j.ok===false&&/মেয়াদ|সাইন-ইন|যাচাই/.test(j.error||'')){S.token='';S.sess='';L.set('tok','');L.set('sess','');L.set('c_boot','');L.set('c_rep','');L.set('c_vh','');S.vh=null;S.vmc={};signIn(j.error);throw new Error(j.error)}
+  if(j.ok===false&&/মেয়াদ|সাইন-ইন|যাচাই/.test(j.error||'')){S.token='';S.sess='';L.set('tok','');L.set('sess','');L.set('c_boot','');L.set('c_rep','');L.set('c_va','');L.set('c_vh','');S.vh=null;S.vmc={};signIn(j.error);throw new Error(j.error)}
   return j;
 }
 function setWho(){$('#who').innerHTML=`<i>${esc((S.me.name||'?').trim().charAt(0).toUpperCase())}</i><span>${esc(S.me.name)}</span>`}
@@ -1039,7 +1039,7 @@ function drawUsers(us){
     try{const j=await call({action:'addUser',name,email,role:$('#ur').value,memberId:Number($('#um').value)||0});if(!j.ok)throw new Error(j.error);drawUsers(j.data.users);toast('✔ '+name+' যোগ হয়েছে')}
     catch(e){$('#res').innerHTML=`<div class="card err">${esc(e.message)}</div>`;$('#uadd').disabled=false}};
 }
-function signOut(){if(S.sess){try{fetch(S.api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'logout',session:S.sess})}).catch(()=>{})}catch(e){}}S.tab='home';S.token='';S.sess='';L.set('tok','');L.set('sess','');L.set('c_boot','');L.set('c_rep','');L.set('c_vh','');S.vh=null;S.vmc={};S.rep=null;S.me=null;$('#who').innerHTML='';try{google.accounts.id.disableAutoSelect()}catch(e){}start()}
+function signOut(){if(S.sess){try{fetch(S.api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'logout',session:S.sess})}).catch(()=>{})}catch(e){}}S.tab='home';S.token='';S.sess='';L.set('tok','');L.set('sess','');L.set('c_boot','');L.set('c_rep','');L.set('c_va','');L.set('c_vh','');S.vh=null;S.vmc={};S.vaL=0;S.vaF=0;S.vaOld=0;S.rep=null;S.me=null;$('#who').innerHTML='';try{google.accounts.id.disableAutoSelect()}catch(e){}start()}
 function fail(msg){
   document.body.className='';setNav(false);
   $('#app').innerHTML=`<div class="card err">${esc(msg)}</div><div class="fl"><button class="go" id="retry">আবার চেষ্টা করুন</button><button class="btn2" id="out">সাইন-আউট</button></div>`;
@@ -1128,9 +1128,16 @@ async function vmDraw(kind,force){
     const go=k=>{S.vi=Math.max(0,Math.min(n-1,k));vmDraw(kind)};
     $('#vmp').onclick=()=>go(i-1);$('#vmn').onclick=()=>go(i+1);$('#vmsel').onchange=e=>go(Number(e.target.value));
     if(kind=='exp')$('#body').querySelectorAll('.hi.ex').forEach(r=>r.onclick=()=>receiptSheet(Number(r.dataset.id),r.dataset.r=='1',r.dataset.t,r.dataset.m))};
-  if(S.vmc[key]&&!force){draw(S.vmc[key]);return}
+  if(force){S.vmc={};S.vaF=0}
+  if(S.vh.cur&&!S.vmc[S.vh.cur.y+'-'+S.vh.cur.m])S.vmc[S.vh.cur.y+'-'+S.vh.cur.m]=S.vh.cur;
+  if(!S.vaL){S.vaL=1;try{const c=JSON.parse(L.get('c_va')||'null');if(c&&c.length)c.forEach(D=>{const k=D.y+'-'+D.m;if(!S.vmc[k])S.vmc[k]=D;S.vaOld=1})}catch(e){}}
+  const vaSave=D=>{S.vmc={};D.months.forEach(x=>S.vmc[x.y+'-'+x.m]=x);S.vaF=1;S.vaOld=0;L.set('c_va',JSON.stringify(D.months))};
+  if(S.vmc[key]&&(S.vaF||!S.vaOld||S.vaBusy)){draw(S.vmc[key]);return}
+  if(S.vmc[key]){draw(S.vmc[key]);
+    if(!S.vaBusy){S.vaBusy=1;call({action:'vall'}).then(j=>{S.vaBusy=0;if(!j.ok)throw new Error(j.error);vaSave(j.data);if(S.tab==tab)vmDraw(kind)}).catch(()=>{S.vaBusy=0})}
+    return}
   $('#body').innerHTML=`<h2 class="t">${title}</h2>${monNav('vm',i,n,R)}<div class="card" style="padding:4px 16px 8px">${skRow().repeat(4)}</div>`;
-  try{const j=await call({action:'vmonth',m:mo.m,y:mo.y});if(!j.ok)throw new Error(j.error);S.vmc[key]=j.data;draw(j.data)}
+  try{const j=await call({action:'vall'});if(!j.ok)throw new Error(j.error);vaSave(j.data);const D=S.vmc[key]||{m:mo.m,y:mo.y,pays:[],payTotal:0,covered:[],expenses:[],expenseTotal:0};draw(D)}
   catch(e){if(S.tab!=tab)return;$('#body').innerHTML=`<h2 class="t">${title}</h2><div class="card err">${esc(netErr(e))}</div><button class="btn2" id="rf">আবার চেষ্টা করুন</button>`;$('#rf').onclick=()=>vmDraw(kind,true)}}
 const TBO=()=>isV()?['home','vp','ve']:['home','pay','exp','rep','more'];
 start();
