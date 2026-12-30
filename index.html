@@ -55,6 +55,7 @@ input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(15,95,9
 .dh{margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.2px}
 .hi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--be8f0ee,#e8f0ee)}.hi:last-child{border:0}
 .hd{width:42px;height:42px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center}.hd.in{background:var(--okb);color:var(--ok)}.hd.out{background:var(--bfdeed8,#fdeed8);color:var(--tb36b00,#b36b00)}
+.fn{font-size:11.5px;font-weight:600;color:var(--mut);margin-left:4px}.hm b:has(.fn){white-space:normal}.ys .fn{display:block;margin:1px 0 0;font-size:10.5px;font-weight:600}
 .hm{flex:1;min-width:0}.hm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm span{font-size:12.5px;color:var(--mut)}
 .ha{font-weight:800;font-size:16px;text-align:right;white-space:nowrap}.hi .ha{color:var(--ok)}.hi.x .ha{color:var(--tb36b00,#b36b00)}.ha i{display:block;font-style:normal;font-size:12.5px;color:var(--er);font-weight:700}
 .hi.undone .hm b,.hi.undone .ha em{text-decoration:line-through}.hi.undone{opacity:.55}.ha em{font-style:normal}
@@ -285,6 +286,7 @@ if(LANG=='en'){
   try{document.querySelector('meta[name=description]')}catch(e){}
 }
 
+const fnm=f=>f?` <small class="fn">পিতাঃ ${esc(f)}</small>`:'';
 const bn=n=>LANG=='en'?String(n):String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);const fm=n=>bn(Number(n).toLocaleString('en-US'));
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
@@ -625,10 +627,10 @@ function monthSheet(kind,cur){
     title=ml+' · জমার তালিকা';empty='এ মাসে এখনো কোনো জমা নেই';
     if(R.pays){const P=R.pays.filter(p=>p.m==cur.m&&p.y==cur.y).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);n=P.length;uq=new Set(P.map(p=>p.mid)).size;tot=P.reduce((a,p)=>a+p.amount,0);
       items=P.map(p=>({t:p.name,d:p.date,a:p.amount}));
-      rows=P.map(p=>`<div class="hi"><div class="hd in">${IC.pay}</div><div class="hm"><b>${esc(p.name)}</b><span>${bn(dmy(p.date))}</span></div><div class="ha"><em>+৳${fm(p.amount)}</em></div></div>`).join('')}
+      rows=P.map(p=>`<div class="hi"><div class="hd in">${IC.pay}</div><div class="hm"><b>${esc(p.name)}${fnm((((S.rep&&S.rep.donors)||[]).find(x=>x.id==p.mid)||{}).father)}</b><span>${bn(dmy(p.date))}</span></div><div class="ha"><em>+৳${fm(p.amount)}</em></div></div>`).join('')}
     else{const P=R.donors.filter(d=>d.active!==false&&d.st.slice(-1)=='P');n=P.length;uq=n;tot=cur.collected;
       items=P.map(d=>({t:d.name,d:null,a:null}));
-      rows=P.map(d=>`<div class="hi"><div class="hd in">${IC.pay}</div><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span></div><div class="ha"><em>জমা ✓</em></div></div>`).join('')}
+      rows=P.map(d=>`<div class="hi"><div class="hd in">${IC.pay}</div><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}${fnm(d.father)}</b><span>${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span></div><div class="ha"><em>জমা ✓</em></div></div>`).join('')}
   }else{
     title=ml+' · খরচ';empty='এ মাসে এখনো কোনো খরচ নেই';
     const E=R.expenses.filter(e=>e.m==cur.m&&e.y==cur.y);n=E.length;tot=E.reduce((a,e)=>a+e.amount,0);
@@ -685,7 +687,7 @@ function homeDraw(){
   const l6=ms.slice(-6),mx=Math.max(1,...l6.map(m=>Math.max(m.collected,m.expense)));
   const tm=t=>new Date(t).toLocaleTimeString(LOC,{hour:'numeric',minute:'2-digit'}),dl=t=>new Date(t).toDateString()==new Date().toDateString()?'আজ':new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'short'});
   const da=ds.filter(d=>d.active!==false),ni=ds.length-da.length,rc=(S.recent||[]).slice(0,5),un=da.filter(d=>d.st.slice(-1)=='U');
-  const unCard=un.length?`<div class="card" style="padding:14px 16px 8px"><b style="color:var(--pd)">${esc(mlab(cur.m,cur.y))}-এ এখনো দেননি (${bn(un.length)} জন)</b>${un.slice(0,6).map(d=>`<div class="hi" data-pay="${d.id}"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}</b><span>${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span></div><div class="ha"><button class="mini">জমা</button></div></div>`).join('')}${un.length>6?`<a href="#" id="mu" class="sa">বাকি ${bn(un.length-6)} জন…</a>`:''}</div>`:`<div class="card" style="color:var(--ok);font-weight:700">সবাই এ মাসে জমা দিয়েছেন 🎉</div>`;
+  const unCard=un.length?`<div class="card" style="padding:14px 16px 8px"><b style="color:var(--pd)">${esc(mlab(cur.m,cur.y))}-এ এখনো দেননি (${bn(un.length)} জন)</b>${un.slice(0,6).map(d=>`<div class="hi" data-pay="${d.id}"><div class="hm"><b>${bn(d.id)}. ${esc(d.name)}${fnm(d.father)}</b><span>${d.monthly>0?'মাসিক ৳'+fm(d.monthly):'বার্ষিক ৳'+fm(d.yearly)}</span></div><div class="ha"><button class="mini">জমা</button></div></div>`).join('')}${un.length>6?`<a href="#" id="mu" class="sa">বাকি ${bn(un.length-6)} জন…</a>`:''}</div>`:`<div class="card" style="color:var(--ok);font-weight:700">সবাই এ মাসে জমা দিয়েছেন 🎉</div>`;
   $('#body').innerHTML=`<div class="rh"><div class="gr">আসসালামু আলাইকুম, ${esc((S.me.name||'').split(' ')[0])}</div></div>
   <div class="hero"><small>ফান্ড ব্যালেন্স</small><div class="big">৳${fm(tc-te)}</div><div class="two2"><div><span>মোট জমা</span><b>৳${fm(tc)}</b></div><div><span>মোট খরচ</span><b>৳${fm(te)}</b></div></div></div>
   <div class="qa"><button data-go="pay">${IC.pay}অনুদান জমা</button><button class="o" data-go="exp">${IC.exp}খরচ যোগ</button></div>
@@ -694,7 +696,7 @@ function homeDraw(){
   ${unCard}
   <div class="card"><b style="color:var(--pd)">শেষ ৬ মাস</b><div class="bars">${l6.map(m=>`<div class="bc"><div class="bp"><i class="g" style="height:${Math.round(m.collected/mx*100)}%"></i><i class="o" style="height:${Math.round(m.expense/mx*100)}%"></i></div><span>${BNM[m.m]}</span><em class="g">${fm(m.collected)}</em><em class="o">${m.expense?fm(m.expense):'-'}</em></div>`).join('')}</div><div class="lgd"><i style="background:#1f7a4d"></i>জমা<i style="background:#e0a33b"></i>খরচ</div></div>
   <div class="sh2"><b>সাম্প্রতিক</b><a href="#" id="ha">সব দেখুন</a></div>
-  ${rc.length?`<div class="card" style="padding:4px 16px 8px">${rc.map(r=>{const p=r.type=='payment';return `<div class="hi ${p?'':'x'} ${r.status=='undone'?'undone':''}"><div class="hd ${p?'in':'out'}">${p?IC.pay:IC.exp}</div><div class="hm"><b>${esc(r.name)}</b><span>${esc(dl(r.time))}, ${tm(r.time)} · ${esc(r.by||'-')}</span></div><div class="ha"><em>${p?'+':'−'}৳${fm(r.amount)}</em>${r.status=='undone'?'<i>ক্যানসেল</i>':''}</div></div>`}).join('')}</div>`:'<div class="card empty">এখনো কোনো এন্ট্রি নেই</div>'}`;
+  ${rc.length?`<div class="card" style="padding:4px 16px 8px">${rc.map(r=>{const p=r.type=='payment';return `<div class="hi ${p?'':'x'} ${r.status=='undone'?'undone':''}"><div class="hd ${p?'in':'out'}">${p?IC.pay:IC.exp}</div><div class="hm"><b>${esc(r.name)}${p?fnm(r.father):''}</b><span>${esc(dl(r.time))}, ${tm(r.time)} · ${esc(r.by||'-')}</span></div><div class="ha"><em>${p?'+':'−'}৳${fm(r.amount)}</em>${r.status=='undone'?'<i>ক্যানসেল</i>':''}</div></div>`}).join('')}</div>`:'<div class="card empty">এখনো কোনো এন্ট্রি নেই</div>'}`;
   document.querySelectorAll('[data-pay]').forEach(x=>x.onclick=()=>{S.pre=Number(x.dataset.pay);S.tab='pay';render()});
   if($('#mu'))$('#mu').onclick=e=>{e.preventDefault();S.tab='mem';S.mf='due';S.ms='due';S.msA=1;S.mq='';render()};
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;render()});
@@ -771,7 +773,7 @@ function monHtml(){
   const R=S.rep,i=monIdx(),D=monData(i),mo=D.mo,n=R.months.length;
   const xr=e=>`<div class="hi x"><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(e.purpose)}</b><span>${bn(dmy(e.date))}</span></div><div class="ha"><em>−৳${fm(e.amount)}</em></div></div>`;
   const L=D.list,flt=S.mf2||'all',nP=L.filter(x=>x.k!='u').length,nU=L.length-nP,vis=L.filter(x=>flt=='all'||(flt=='paid'&&x.k=='p')||(flt=='cov'&&x.k!='u')||(flt=='un'&&x.k=='u')),nD=L.filter(x=>x.k=='p').length;
-  const mr=x=>`<div class="hi${x.k=='u'?' dr':''}"><div class="dav">${esc((x.d.name||'?').trim().charAt(0))}</div><div class="hm"><b>${bn(x.d.id)}. ${esc(x.d.name)}</b><span>${x.d.monthly>0?'মাসিক ৳'+fm(x.d.monthly):'বার্ষিক ৳'+fm(x.d.yearly)}${x.d.active===false?' · নিষ্ক্রিয়':''}</span></div><div class="ha">${x.k=='p'?`<em>+৳${fm(x.a)}</em>`:x.k=='c'?'<em>জমা ✓</em>':'<i class="sbd u">অনাদায়ী</i>'}</div></div>`;
+  const mr=x=>`<div class="hi${x.k=='u'?' dr':''}"><div class="dav">${esc((x.d.name||'?').trim().charAt(0))}</div><div class="hm"><b>${bn(x.d.id)}. ${esc(x.d.name)}${fnm(x.d.father)}</b><span>${x.d.monthly>0?'মাসিক ৳'+fm(x.d.monthly):'বার্ষিক ৳'+fm(x.d.yearly)}${x.d.active===false?' · নিষ্ক্রিয়':''}</span></div><div class="ha">${x.k=='p'?`<em>+৳${fm(x.a)}</em>`:x.k=='c'?'<em>জমা ✓</em>':'<i class="sbd u">অনাদায়ী</i>'}</div></div>`;
   const ml=`<div class="sh2"><b>এ মাসে কে কী দিয়েছেন</b><span class="sm">এ মাসের জমা ৳${fm(D.pt)}</span></div><div class="chips sc" id="mlf">${[['all','সবাই',L.length],['paid',lblPaid(mo.m),nD],['cov',lblSet(mo.m),nP],['un','অনাদায়ী',nU]].map(c=>`<button data-f2="${c[0]}" class="${flt==c[0]?'on':''}">${c[1]} (${bn(c[2])})</button>`).join('')}</div><div class="card" style="padding:4px 16px 8px">${vis.length?vis.map(mr).join(''):'<div class="empty" style="padding:14px 0">কোনো সদস্য নেই</div>'}</div>`;
   const sec=(t,c,body,emp)=>`<div class="sh2"><b>${t}</b><span class="sm">${c}</span></div><div class="card" style="padding:4px 16px 8px">${body||`<div class="empty" style="padding:14px 0">${emp}</div>`}</div>`;
   return `<div class="mnav"><button id="mp" ${i<=0?'disabled':''} aria-label="আগের মাস">‹</button><select id="msel" aria-label="মাস">${R.months.map((m,k)=>`<option value="${k}"${k==i?' selected':''}>${esc(mlab(m.m,m.y))}</option>`).reverse().join('')}</select><button id="mn" ${i>=n-1?'disabled':''} aria-label="পরের মাস">›</button></div>
@@ -794,7 +796,7 @@ function yrHtml(){
   const R=S.rep,Y=yrData(),cell=(d,c)=>c.i<0?'<td class="yn">·</td>':d.st[c.i]=='P'?'<td class="yp">✓</td>':d.st[c.i]=='U'?'<td class="yu">×</td>':'<td class="yn">–</td>';
   return `<div class="chips sc" id="fyc">${Y.fys.map(y=>`<button data-fy="${y}" class="${y==Y.fy?'on':''}">${fyLab(y)}</button>`).join('')}</div>
   <div class="rhero"><small>অর্থবছর ${fyLab(Y.fy)} (আগস্ট - জুলাই)</small><div class="big">৳${fm(Y.tc-Y.te)}</div><div class="rsplit"><div><span>এ বছরের জমা</span><b>৳${fm(Y.tc)}</b></div><div><span>এ বছরের খরচ</span><b>৳${fm(Y.te)}</b></div></div><div class="rcap">এ বছরের অনাদায়ী ৳${fm(Y.td)}</div></div>
-  <div class="ymx"><table class="ymt"><thead><tr><th class="ys">সদস্য</th>${Y.cols.map(c=>`<th>${BNM[c.m]}</th>`).join('')}<th>অনাদায়ী</th></tr></thead><tbody>${Y.rows.map(r=>`<tr data-yd="${r.d.id}"><td class="ys${r.d.active===false?' off':''}">${bn(r.d.id)}. ${esc(r.d.name)}${r.d.active===false?'<i class="sbd off nmb" style="display:block;width:max-content;margin:2px 0 0">নিষ্ক্রিয়</i>':''}</td>${Y.cols.map(c=>cell(r.d,c)).join('')}<td class="yd">${r.due>0?'৳'+fm(r.due):'-'}</td></tr>`).join('')}</tbody><tfoot><tr><td class="ys">মোট জমা</td>${Y.cols.map(c=>`<td>${c.i<0?'·':kf(R.months[c.i].collected)}</td>`).join('')}<td>৳${fm(Y.tc)}</td></tr></tfoot></table></div>
+  <div class="ymx"><table class="ymt"><thead><tr><th class="ys">সদস্য</th>${Y.cols.map(c=>`<th>${BNM[c.m]}</th>`).join('')}<th>অনাদায়ী</th></tr></thead><tbody>${Y.rows.map(r=>`<tr data-yd="${r.d.id}"><td class="ys${r.d.active===false?' off':''}">${bn(r.d.id)}. ${esc(r.d.name)}${fnm(r.d.father)}${r.d.active===false?'<i class="sbd off nmb" style="display:block;width:max-content;margin:2px 0 0">নিষ্ক্রিয়</i>':''}</td>${Y.cols.map(c=>cell(r.d,c)).join('')}<td class="yd">${r.due>0?'৳'+fm(r.due):'-'}</td></tr>`).join('')}</tbody><tfoot><tr><td class="ys">মোট জমা</td>${Y.cols.map(c=>`<td>${c.i<0?'·':kf(R.months[c.i].collected)}</td>`).join('')}<td>৳${fm(Y.tc)}</td></tr></tfoot></table></div>
   <div class="sm" style="margin:10px 4px">✓ জমা · × অনাদায়ী · – গোনা হয় না (নিষ্ক্রিয় বা মওকুফ) · · এখনো আসেনি। সদস্যের নামে ট্যাপ করলে পূর্ণ হিসাব দেখাবে।</div>`}
 /* --- রিপোর্ট এক্সপোর্ট (ছবি / PDF) --- */
 function repSpec(v,pt0){
@@ -1015,7 +1017,7 @@ function histUI(){
   let h='',last='';
   list.forEach(r=>{const k=key(r.time);if(k!=last){last=k;h+=`<div class="dh">${esc(lbl(r.time))}</div>`}
     const p=r.type=='payment';
-    h+=`<div class="hi ${p?'':'x'} ${r.status=='undone'?'undone':''}"><div class="hd ${p?'in':'out'}">${p?IC.pay:IC.exp}</div><div class="hm"><b>${esc(r.name)}</b><span>${tm(r.time)} · ${esc(r.tab)} · ${esc(r.by||'-')}</span></div><div class="ha"><em>${p?'+':'−'}৳${fm(r.amount)}</em>${r.status=='undone'?'<i>ক্যানসেল</i>':''}</div></div>`});
+    h+=`<div class="hi ${p?'':'x'} ${r.status=='undone'?'undone':''}"><div class="hd ${p?'in':'out'}">${p?IC.pay:IC.exp}</div><div class="hm"><b>${esc(r.name)}${p?fnm(r.father):''}</b><span>${tm(r.time)} · ${esc(r.tab)} · ${esc(r.by||'-')}</span></div><div class="ha"><em>${p?'+':'−'}৳${fm(r.amount)}</em>${r.status=='undone'?'<i>ক্যানসেল</i>':''}</div></div>`});
   $('#body').innerHTML=`<h2 class="t">ইতিহাস</h2><div class="chips">${[['all','সব'],['pay','জমা'],['exp','খরচ']].map(c=>`<button data-f="${c[0]}" class="${f==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>${list.length?`<div class="card" style="padding:4px 16px 8px">${h}</div>`:'<div class="card empty">এখনো কোনো এন্ট্রি নেই</div>'}`;
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{S.hf=b.dataset.f;histUI()});
 }
@@ -1176,7 +1178,7 @@ async function vmDraw(kind,force){
   const draw=D=>{
     if(S.tab!=tab)return;
     const cv=kind=='pay'&&S.vt=='c',L1=cv?(D.covered||[]):kind=='pay'?D.pays:D.expenses,tot=kind=='pay'?D.payTotal:D.expenseTotal,tabs=kind=='pay'?`<div class="chips sc" id="vtb">${[['p',lblPaid(mo.m),D.pays.length],['c',lblSet(mo.m),(D.covered||[]).length]].map(c=>`<button data-t="${c[0]}" class="${(S.vt||'p')==c[0]?'on':''}">${c[1]} (${bn(c[2])})</button>`).join('')}</div>`:'';
-    const row=cv?x=>`<div class="hi"><div class="dav">${esc((x.name||'?').trim().charAt(0))}</div><div class="hm"><b>${esc(x.name)}</b></div><div class="ha"><em>জমা ✓</em></div></div>`:kind=='pay'?x=>`<div class="hi"><div class="hd in">${IC.pay}</div><div class="hm"><b>${esc(x.name)}</b><span>${bn(dmy(x.date))}</span></div><div class="ha"><em>+৳${fm(x.amount)}</em></div></div>`
+    const row=cv?x=>`<div class="hi"><div class="dav">${esc((x.name||'?').trim().charAt(0))}</div><div class="hm"><b>${esc(x.name)}${fnm(x.father)}</b></div><div class="ha"><em>জমা ✓</em></div></div>`:kind=='pay'?x=>`<div class="hi"><div class="hd in">${IC.pay}</div><div class="hm"><b>${esc(x.name)}${fnm(x.father)}</b><span>${bn(dmy(x.date))}</span></div><div class="ha"><em>+৳${fm(x.amount)}</em></div></div>`
       :x=>`<div class="hi x ex" data-id="${x.id}" data-r="${x.receipt?1:0}" data-t="${esc(x.purpose)}" data-m=""><div class="hd out">${IC.exp}</div><div class="hm"><b>${esc(x.purpose)}${x.receipt?' 📎':''}</b><span>${bn(dmy(x.date))}</span></div><div class="ha"><em>−৳${fm(x.amount)}</em></div></div>`;
     $('#body').innerHTML=`<div class="rh"><h2 class="t" style="margin:0">${title}</h2></div><div class="sh2" style="margin-top:4px"><b>${esc(mlab(mo.m,mo.y))}</b><span class="sm">${cv?bn(L1.length)+' জন':bn(L1.length)+' টি · মোট ৳'+fm(tot)}</span></div>${monNav('vm',i,n,R)}${tabs}<div class="card" style="padding:4px 16px 8px">${L1.length?L1.map(row).join(''):`<div class="empty">${cv?'এ মাসের অনুদান কেউ পেইড করেননি':kind=='pay'?'এ মাসে কোনো জমা নেই':'এ মাসে কোনো খরচ নেই'}</div>`}</div>`;
     if(kind=='pay')document.querySelectorAll('#vtb button').forEach(b=>b.onclick=()=>{S.vt=b.dataset.t;vmDraw(kind)});const vt=$('#vtb'),von=vt&&vt.querySelector('.on');if(von)vt.scrollLeft=von.offsetLeft-12;
